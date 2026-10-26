@@ -1,0 +1,19 @@
+<Solution>
+	<Folder Name="/scripts/" />
+	<Folder Name="/scripts/db/" />
+	<Folder Name="/scripts/db/migrations/">
+		<File Path="scripts/db/migrations/ef.sh" />
+		<File Path="scripts/db/migrations/README.md" />
+	</Folder>
+	<Folder Name="/Solution Items/">
+		<File Path="nuget.config" />
+	</Folder>
+	<Folder Name="/src/">
+		<Project Path="src/Adapters/Adapters.csproj" />
+		<Project Path="src/API/API.csproj" />
+		<Project Path="src/Core/Core.csproj" />
+	</Folder>
+	<Folder Name="/tests/">
+		<Project Path="tests/CoreT/CoreT.csproj" Id="315eadf0-14ee-4151-a9ee-3f9d2a841f61" />
+	</Folder>
+</Solution>

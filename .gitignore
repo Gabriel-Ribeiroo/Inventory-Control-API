@@ -30,6 +30,9 @@ bld/
 [Bb]in/
 [Oo]bj/
 [Oo]ut/
+# Exceção: pastas Out da arquitetura hexagonal (não são saída de build)
+!src/Core/Out/
+!src/Adapters/Out/
 [Ll]og/
 [Ll]ogs/
 

@@ -1,0 +1,45 @@
+﻿namespace Core.Domain.Product;
+
+using Core.Domain.Category;
+using Core.Domain.Exceptions;
+using Lib.Validators.ProductValidator;
+
+public class Product
+{
+
+    public Guid Id { get; init; }
+    public string Name { get; init; } = string.Empty;
+    public string Barcode { get; init; } = string.Empty; 
+    public decimal Price { get; init; }
+    public int MinimumStock { get; init; }
+    public bool IsActive { get; init; }
+    public Guid CategoryId { get; init; }
+
+    private Product(string name, string barcode, decimal price, int minimumStock, bool isActive, Guid categoryId)
+    {
+        Id = Guid.CreateVersion7();
+        Name = name;
+        Barcode = barcode;
+        Price = price;
+        MinimumStock = minimumStock;
+        IsActive = isActive; 
+        CategoryId = categoryId;
+    }
+
+    public static Product Create(string? name, string? barcode, decimal price, int minimumStock, Guid categoryId)
+    {
+        var result = ProductValidator.Validate(new ProductValidatorInput(
+            Name: name, 
+            Barcode: barcode, 
+            Price: price, 
+            MinimumStock: minimumStock,
+            CategoryId: categoryId  
+        ));
+
+        if (!result.IsValid)
+            throw new ValidationException(errors: result.Errors);
+
+        return new Product(name!, barcode!, price, minimumStock, true, categoryId);        
+    }
+   
+}
