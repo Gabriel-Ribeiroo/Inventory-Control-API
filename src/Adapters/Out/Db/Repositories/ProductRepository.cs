@@ -1,0 +1,28 @@
+﻿namespace Adapters.Out.Db.Repositories;
+
+using Core.Domain.Product;
+using Core.Out.Repositories;
+using Microsoft.EntityFrameworkCore;
+
+public class ProductRepository(AppDbContext db) : IProductRepository 
+{
+
+    public async Task<Product> CreateAsync(Product product, CancellationToken ct)
+    {
+        db.Products.Add(product);
+        await db.SaveChangesAsync(ct);
+
+        return product; 
+    }
+
+    public async Task<List<Product>> GetAllAsync(CancellationToken ct)
+    {
+        return await db.Products.ToListAsync(ct); 
+    }
+
+    public async Task<Product?> GetOneAsync(Guid id, CancellationToken ct)
+    {
+        return await db.Products.FindAsync([id], ct); 
+    }
+
+}
