@@ -1,6 +1,32 @@
 @API_HostAddress = http://localhost:5239
+@CategoryId = 00000000-0000-0000-0000-000000000000
 
-GET {{API_HostAddress}}/weatherforecast/
+### Categories - Create
+POST {{API_HostAddress}}/api/categories
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "Electronics",
+  "description": "Electronic devices and accessories"
+}
+
+### Categories - Create (validation error)
+POST {{API_HostAddress}}/api/categories
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "",
+  "description": null
+}
+
+### Categories - Get all
+GET {{API_HostAddress}}/api/categories
+Accept: application/json
+
+### Categories - Get one
+GET {{API_HostAddress}}/api/categories/{{CategoryId}}
 Accept: application/json
 
 ###
