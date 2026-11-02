@@ -6,7 +6,7 @@ using Core.Out.Repositories;
 public sealed class GetOneProductUsecase(IProductRepository repo)
 {
 
-    public async Task<GetOneProductResponse> GetOneAsync(Guid id, CancellationToken ct)
+    public async Task<GetOneProductResponse> ExecuteAsync(Guid id, CancellationToken ct)
     {
         var product = await repo.GetOneAsync(id, ct)
             ?? throw new NotFoundException("Product not found");
