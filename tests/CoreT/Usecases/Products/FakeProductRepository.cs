@@ -1,0 +1,47 @@
+﻿using Core.Domain.Product;
+using Core.Out.Repositories;
+
+namespace CoreT.Usecases.Products;
+
+public sealed class FakeProductRepository : IProductRepository
+{
+
+    public List<Product> Items { get; } = []; 
+    public CancellationToken? LastToken { get; private set; }
+
+    public Task<Product> CreateAsync(Product product, CancellationToken ct)
+    {
+        BeforeEach(ct);
+
+        Items.Add(product);
+
+        return Task.FromResult(product); 
+    } 
+
+    public Task<List<Product>> GetAllAsync(CancellationToken ct)
+    {
+        BeforeEach(ct);
+
+        return Task.FromResult(Items.ToList()); 
+    }
+
+    public Task<Product?> GetOneAsync(Guid id, CancellationToken ct)
+    {
+        BeforeEach(ct);
+        var product = Items.FirstOrDefault(i => i.Id == id);
+
+        return Task.FromResult(product); 
+    }
+
+
+    private void BeforeEach(CancellationToken ct)
+    {
+        LastToken = ct; 
+    }
+
+    public void WithItems(params Product[] products)
+    {
+        Items.AddRange(products);
+    }
+   
+}
