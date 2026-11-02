@@ -1,5 +1,6 @@
 @API_HostAddress = http://localhost:5239
 @CategoryId = 00000000-0000-0000-0000-000000000000
+@ProductId = 00000000-0000-0000-0000-000000000000
 
 ### Categories - Create
 POST {{API_HostAddress}}/api/categories
@@ -27,6 +28,40 @@ Accept: application/json
 
 ### Categories - Get one
 GET {{API_HostAddress}}/api/categories/{{CategoryId}}
+Accept: application/json
+
+### Products - Create
+POST {{API_HostAddress}}/api/products
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "Wireless Mouse",
+  "barcode": "7891234567890",
+  "price": 89.90,
+  "minimumStock": 10,
+  "categoryId": "{{CategoryId}}"
+}
+
+### Products - Create (validation error)
+POST {{API_HostAddress}}/api/products
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "",
+  "barcode": "",
+  "price": -1,
+  "minimumStock": -1,
+  "categoryId": "00000000-0000-0000-0000-000000000000"
+}
+
+### Products - Get all
+GET {{API_HostAddress}}/api/products
+Accept: application/json
+
+### Products - Get one
+GET {{API_HostAddress}}/api/products/{{ProductId}}
 Accept: application/json
 
 ###
