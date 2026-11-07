@@ -47,7 +47,8 @@ public class ActivateProductUsecaseTest
 
         await sut.ExecuteAsync(product.Id, cts.Token);
 
-        Assert.Equal(cts.Token, repo.LastToken);
+        Assert.Equal(2, repo.ReceivedTokens.Count);
+        Assert.All(repo.ReceivedTokens, token => Assert.Equal(token, cts.Token));
     }
 
 }

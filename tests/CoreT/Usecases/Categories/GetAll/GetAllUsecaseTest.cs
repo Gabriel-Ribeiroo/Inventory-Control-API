@@ -40,6 +40,7 @@ public class GetAllUsecaseTest
 
         await sut.ExecuteAsync(cts.Token);
 
-        Assert.Equal(cts.Token, repo.LastToken); 
+        Assert.Single(repo.ReceivedTokens);
+        Assert.Equal(cts.Token, repo.ReceivedTokens[0]);
     }
 }

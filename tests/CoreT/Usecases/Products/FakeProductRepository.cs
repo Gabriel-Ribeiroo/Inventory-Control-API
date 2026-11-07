@@ -7,7 +7,7 @@ public sealed class FakeProductRepository : IProductRepository
 {
 
     public List<Product> Items { get; } = []; 
-    public CancellationToken? LastToken { get; private set; }
+    public List<CancellationToken> ReceivedTokens { get; private set; } = [];
     public Product? LastUpdated { get; private set; }
 
     public Task<Product> CreateAsync(Product product, CancellationToken ct)
@@ -34,10 +34,19 @@ public sealed class FakeProductRepository : IProductRepository
         return Task.FromResult(product); 
     }
 
+    public async Task UpdateAsync(Product product, CancellationToken ct)
+    {
+        BeforeEach(ct);
+
+        var productIndex = Items.FindIndex(p => p.Id == product.Id);
+
+        Items[productIndex] = product;
+        LastUpdated = product; 
+    } 
 
     private void BeforeEach(CancellationToken ct)
     {
-        LastToken = ct; 
+        ReceivedTokens.Add(ct); 
     }
 
     public void WithItems(params Product[] products)
@@ -45,12 +54,4 @@ public sealed class FakeProductRepository : IProductRepository
         Items.AddRange(products);
     }
 
-    public async Task UpdateAsync(Product product, CancellationToken ct)
-    {
-        var productIndex = Items.FindIndex(p => p.Id == product.Id);
-
-        Items[productIndex] = product;
-        LastUpdated = product; 
-    } 
-   
 }

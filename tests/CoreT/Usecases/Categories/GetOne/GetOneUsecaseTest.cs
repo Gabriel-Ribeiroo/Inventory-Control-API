@@ -43,7 +43,8 @@ public class GetOneUsecaseTest
 
         await sut.ExecuteAsync(category.Id, cts.Token);
 
-        Assert.Equal(cts.Token, repo.LastToken);
+        Assert.Single(repo.ReceivedTokens);
+        Assert.Equal(cts.Token, repo.ReceivedTokens[0]);
     }
 
 }
