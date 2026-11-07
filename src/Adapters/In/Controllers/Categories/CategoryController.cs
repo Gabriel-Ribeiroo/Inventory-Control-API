@@ -1,7 +1,9 @@
 ﻿namespace Adapters.In.Controllers.Categories;
 
 using Adapters.In.Controllers.Categories.Dtos;
+using Core.Usecases.Categories.Activate;
 using Core.Usecases.Categories.Create;
+using Core.Usecases.Categories.Deactivate;
 using Core.Usecases.Categories.GetAll;
 using Core.Usecases.Categories.GetOne;
 using Microsoft.AspNetCore.Mvc;
@@ -34,6 +36,22 @@ public sealed class CategoryController : ControllerBase
         var category = await usecase.ExecuteAsync(id, ct);
 
         return Ok(category); 
+    }
+
+    [HttpPatch("{id:guid}/deactivate")]
+    public async Task<IActionResult> DeactivateAsync([FromServices] DeactivateCategoryUsecase usecase, [FromRoute] Guid id, CancellationToken ct)
+    {
+        await usecase.ExecuteAsync(id, ct);
+
+        return NoContent();
+    }
+
+    [HttpPatch("{id:guid}/activate")]
+    public async Task<IActionResult> ActivateAsync([FromServices] ActivateCategoryUsecase usecase, [FromRoute] Guid id, CancellationToken ct)
+    {
+        await usecase.ExecuteAsync(id, ct);
+
+        return NoContent();
     }
 
 }

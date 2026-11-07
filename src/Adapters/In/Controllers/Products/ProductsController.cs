@@ -1,7 +1,9 @@
 ﻿namespace Adapters.In.Controllers.Products;
 
 using Adapters.In.Controllers.Products.Dtos;
+using Core.Usecases.Products.Activate;
 using Core.Usecases.Products.Create;
+using Core.Usecases.Products.Deactivate;
 using Core.Usecases.Products.GetAll;
 using Core.Usecases.Products.GetOne;
 using Microsoft.AspNetCore.Mvc;
@@ -32,6 +34,22 @@ public sealed class ProductsController : ControllerBase
     {
         var result = await usecase.ExecuteAsync(id, ct);
         return Ok(result);
+    }
+
+    [HttpPatch("{id:guid}/deactivate")]
+    public async Task<IActionResult> DeactivateAsync([FromServices] DeactivateProductUsecase usecase, [FromRoute] Guid id, CancellationToken ct)
+    {
+        await usecase.ExecuteAsync(id, ct);
+
+        return NoContent(); 
+    }
+
+    [HttpPatch("{id:guid}/activate")]
+    public async Task<IActionResult> ActivateAsync([FromServices] ActivateProductUsecase usecase, [FromRoute] Guid id, CancellationToken ct)
+    {
+        await usecase.ExecuteAsync(id, ct);
+
+        return NoContent();
     }
 
 }
