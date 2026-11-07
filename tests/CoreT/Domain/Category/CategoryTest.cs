@@ -5,12 +5,13 @@ using Core.Domain.Exceptions;
 
 public class CategoryTest
 {
+    private readonly string name = "Category";  
+    private readonly string description = "Some category";  
+
+
     [Fact]
     public void Create_WhenValidInput_ShouldCreateCategory()
     {
-        var name = "Category";
-        var description = "Some category";
-    
         var category = Category.Create(name, description);
 
         Assert.Equal(name, category.Name);
@@ -26,5 +27,24 @@ public class CategoryTest
 
         Assert.NotEmpty(exception.Errors!); 
     }
+
+    [Fact]
+    public void Deactivate_SetIsActiveToFalse()
+    {
+        var category = Category.Create(name, description);
+        category.Deactivate();
+
+        Assert.False(category.IsActive);     
+    }
+
+    [Fact]
+    public void Activate_SetIsActiveToTrue()
+    {
+        var category = Category.Create(name, description);
+        category.Deactivate();
+        category.Activate();
+
+        Assert.True(category.IsActive);
+    }   
 
 }

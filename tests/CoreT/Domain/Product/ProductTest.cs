@@ -5,22 +5,22 @@ using Core.Domain.Exceptions;
 
 public class ProductTest
 {
+    public readonly string validName = "Product";
+    public readonly string validBarcode = "1234567890128";
+    public readonly decimal validPrice = 10.99m;
+    public readonly int validMinimumStock = 5;
+    public readonly Guid validCategoryId = Guid.NewGuid();
 
     [Fact]
     public void Create_WhenValidInput_ShouldCreateProduct()
     {
-        var name = "Product";
-        var barcode = "1234567890128";
-        var price = 10.99m;
-        var minimumStock = 5;
-        var categoryId = Guid.NewGuid();
-        var product = Product.Create(name, barcode, price, minimumStock, categoryId);
+        var product = Product.Create(validName, validBarcode, validPrice, validMinimumStock, validCategoryId);
 
-        Assert.Equal(name, product.Name);
-        Assert.Equal(barcode, product.Barcode);
-        Assert.Equal(price, product.Price);
-        Assert.Equal(minimumStock, product.MinimumStock);
-        Assert.Equal(categoryId, product.CategoryId);
+        Assert.Equal(validName, product.Name);
+        Assert.Equal(validBarcode, product.Barcode);
+        Assert.Equal(validPrice, product.Price);
+        Assert.Equal(validMinimumStock, product.MinimumStock);
+        Assert.Equal(validCategoryId, product.CategoryId);
         Assert.True(product.IsActive); 
     }
 
@@ -37,4 +37,24 @@ public class ProductTest
 
         Assert.NotEmpty(exception.Errors!);
     }
+
+    [Fact]
+    public void Deactivate_SetIsActiveToFalse()
+    {
+        var product = Product.Create(validName, validBarcode, validPrice, validMinimumStock, validCategoryId);
+
+        product.Deactivate();
+        Assert.False(product.IsActive);
+    }
+
+    [Fact]
+    public void Activate_SetIsActiveToTrue()
+    {
+        var product = Product.Create(validName, validBarcode, validPrice, validMinimumStock, validCategoryId);
+        product.Deactivate();
+        product.Activate();
+
+        Assert.True(product.IsActive);
+    }
+
 }

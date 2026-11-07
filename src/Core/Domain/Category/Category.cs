@@ -7,7 +7,7 @@ public class Category {
     public Guid Id { get; init; }
     public string Name { get; init; } = string.Empty;
     public string? Description { get; init; } = string.Empty; 
-    public bool IsActive { get; init; }
+    public bool IsActive { get; private set; }
 
     private Category(string name, string? description, bool isActive)
     {
@@ -26,4 +26,7 @@ public class Category {
 
         return new Category(name!, description, true); 
     }
+
+    public void Activate() => IsActive = true;
+    public void Deactivate() => IsActive = false;    
 }

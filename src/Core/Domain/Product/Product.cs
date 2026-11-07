@@ -12,7 +12,7 @@ public class Product
     public string Barcode { get; init; } = string.Empty; 
     public decimal Price { get; init; }
     public int MinimumStock { get; init; }
-    public bool IsActive { get; init; }
+    public bool IsActive { get; private set; }
     public Guid CategoryId { get; init; }
 
     private Product(string name, string barcode, decimal price, int minimumStock, bool isActive, Guid categoryId)
@@ -41,5 +41,8 @@ public class Product
 
         return new Product(name!, barcode!, price, minimumStock, true, categoryId);        
     }
+
+    public void Activate() => IsActive = true;
+    public void Deactivate() => IsActive = false; 
    
 }
