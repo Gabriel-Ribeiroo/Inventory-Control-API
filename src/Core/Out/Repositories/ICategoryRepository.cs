@@ -7,4 +7,6 @@ public interface ICategoryRepository
     Task<List<Category>> GetAllAsync(CancellationToken ct);
     Task<Category?> GetOneAsync(Guid id, CancellationToken ct);
     Task<Category> CreateAsync(Category category, CancellationToken ct);
+    Task UpdateAsync(Category category, CancellationToken ct); 
+
 }

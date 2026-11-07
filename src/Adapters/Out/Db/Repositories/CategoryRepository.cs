@@ -25,4 +25,9 @@ public sealed class CategoryRepository(AppDbContext db) : ICategoryRepository
         return await db.Categories.FindAsync([id], ct);
     }
 
+    public async Task UpdateAsync(Category category, CancellationToken ct)
+    {
+        await db.SaveChangesAsync(ct);
+    }
+   
 }

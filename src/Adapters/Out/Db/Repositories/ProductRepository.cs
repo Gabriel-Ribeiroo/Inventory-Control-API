@@ -25,4 +25,9 @@ public class ProductRepository(AppDbContext db) : IProductRepository
         return await db.Products.FindAsync([id], ct); 
     }
 
+    public async Task UpdateAsync(Product product, CancellationToken ct)
+    {
+        await db.SaveChangesAsync(ct); 
+    }
+
 }

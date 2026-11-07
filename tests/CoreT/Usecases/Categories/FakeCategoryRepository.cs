@@ -9,8 +9,7 @@ public class FakeCategoryRepository : ICategoryRepository
 
     public int CreateCallCount { get; private set; }
     public CancellationToken? LastToken { get; private set; }
-
-    public Exception? ExceptionToThrow { get; set; }
+    public Category? LastUpdated { get; private set; }
 
     public FakeCategoryRepository WithItems(params Category[] categories)
     {
@@ -43,11 +42,16 @@ public class FakeCategoryRepository : ICategoryRepository
         return Task.FromResult(category);
     }
 
+    public async Task UpdateAsync(Category category, CancellationToken ct)
+    {
+        var categoryIndex = Items.FindIndex(c => c.Id == category.Id);
+
+        Items[categoryIndex] = category;
+        LastUpdated = category; 
+    }
+
     private void BeforeEach(CancellationToken ct)
     {
         LastToken = ct;
-
-        if (ExceptionToThrow is not null)
-            throw ExceptionToThrow;
     }
 }

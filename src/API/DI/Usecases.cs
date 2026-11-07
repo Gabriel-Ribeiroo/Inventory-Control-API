@@ -1,9 +1,13 @@
 ﻿namespace API.DI;
 
+using Core.Usecases.Categories.Activate;
 using Core.Usecases.Categories.Create;
+using Core.Usecases.Categories.Deactivate;
 using Core.Usecases.Categories.GetAll;
 using Core.Usecases.Categories.GetOne;
+using Core.Usecases.Products.Activate;
 using Core.Usecases.Products.Create;
+using Core.Usecases.Products.Deactivate;
 using Core.Usecases.Products.GetAll;
 using Core.Usecases.Products.GetOne;
 
@@ -13,11 +17,15 @@ public static class Usecases
     {
         services.AddScoped<CreateCategoryUsecase>();
         services.AddScoped<GetAllCategoriesUsecase>();
-        services.AddScoped <GetOneCategoryUsecase>(); 
+        services.AddScoped <GetOneCategoryUsecase>();
+        services.AddScoped<ActivateCategoryUsecase>();
+        services.AddScoped<DeactivateCategoryUsecase>();
 
         services.AddScoped<CreateProductUsecase>();
         services.AddScoped<GetAllProductsUsecase>();
-        services.AddScoped <GetOneProductUsecase>(); 
+        services.AddScoped <GetOneProductUsecase>();
+        services.AddScoped<ActivateProductUsecase>();
+        services.AddScoped<DeactivateProductUsecase>();
 
         return services; 
     }

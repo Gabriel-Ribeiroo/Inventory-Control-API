@@ -5,5 +5,6 @@ using Core.Domain.Product;
 public interface IProductRepository {
     Task<Product> CreateAsync(Product product, CancellationToken ct);
     Task<List<Product>> GetAllAsync(CancellationToken ct);
-    Task<Product?> GetOneAsync(Guid id, CancellationToken ct); 
+    Task<Product?> GetOneAsync(Guid id, CancellationToken ct);
+    Task UpdateAsync(Product product, CancellationToken ct);
 }
