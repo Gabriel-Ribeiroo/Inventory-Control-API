@@ -1,9 +1,15 @@
-@API_HostAddress = http://localhost:5239
-@CategoryId = 00000000-0000-0000-0000-000000000000
-@ProductId = 00000000-0000-0000-0000-000000000000
+@baseUrl = https://localhost:7071/api
+@emptyGuid = 00000000-0000-0000-0000-000000000000
 
-### Categories - Create
-POST {{API_HostAddress}}/api/categories
+# Ordem: rode "Categories > Create" e depois "Products > Create".
+# Os demais requests reaproveitam os ids das respostas nomeadas
+# (createCategory e createProduct).
+
+############################## CATEGORIES ##############################
+
+### Categories > Create
+# @name createCategory
+POST {{baseUrl}}/categories
 Content-Type: application/json
 Accept: application/json
 
@@ -12,8 +18,22 @@ Accept: application/json
   "description": "Electronic devices and accessories"
 }
 
-### Categories - Create (validation error)
-POST {{API_HostAddress}}/api/categories
+### Categories > Get all
+GET {{baseUrl}}/categories
+Accept: application/json
+
+### Categories > Get one
+GET {{baseUrl}}/categories/{{createCategory.response.body.$.category.id}}
+Accept: application/json
+
+### Categories > Deactivate
+PATCH {{baseUrl}}/categories/{{createCategory.response.body.$.category.id}}/deactivate
+
+### Categories > Activate
+PATCH {{baseUrl}}/categories/{{createCategory.response.body.$.category.id}}/activate
+
+### Categories > Create (erro: validation)
+POST {{baseUrl}}/categories
 Content-Type: application/json
 Accept: application/json
 
@@ -22,29 +42,48 @@ Accept: application/json
   "description": null
 }
 
-### Categories - Get all
-GET {{API_HostAddress}}/api/categories
+### Categories > Get one (erro: not found)
+GET {{baseUrl}}/categories/{{emptyGuid}}
 Accept: application/json
 
-### Categories - Get one
-GET {{API_HostAddress}}/api/categories/{{CategoryId}}
-Accept: application/json
+### Categories > Deactivate (erro: not found)
+PATCH {{baseUrl}}/categories/{{emptyGuid}}/deactivate
 
-### Products - Create
-POST {{API_HostAddress}}/api/products
+### Categories > Activate (erro: not found)
+PATCH {{baseUrl}}/categories/{{emptyGuid}}/activate
+
+############################### PRODUCTS ###############################
+
+### Products > Create
+# @name createProduct
+POST {{baseUrl}}/products
 Content-Type: application/json
 Accept: application/json
 
 {
   "name": "Wireless Mouse",
-  "barcode": "7891234567890",
+  "barcode": "7899890123066",
   "price": 89.90,
   "minimumStock": 10,
-  "categoryId": "{{CategoryId}}"
+  "categoryId": "{{createCategory.response.body.$.category.id}}"
 }
 
-### Products - Create (validation error)
-POST {{API_HostAddress}}/api/products
+### Products > Get all
+GET {{baseUrl}}/products
+Accept: application/json
+
+### Products > Get one
+GET {{baseUrl}}/products/{{createProduct.response.body.$.product.id}}
+Accept: application/json
+
+### Products > Deactivate
+PATCH {{baseUrl}}/products/{{createProduct.response.body.$.product.id}}/deactivate
+
+### Products > Activate
+PATCH {{baseUrl}}/products/{{createProduct.response.body.$.product.id}}/activate
+
+### Products > Create (erro: validation)
+POST {{baseUrl}}/products
 Content-Type: application/json
 Accept: application/json
 
@@ -53,15 +92,17 @@ Accept: application/json
   "barcode": "",
   "price": -1,
   "minimumStock": -1,
-  "categoryId": "00000000-0000-0000-0000-000000000000"
+  "categoryId": "{{emptyGuid}}"
 }
 
-### Products - Get all
-GET {{API_HostAddress}}/api/products
+### Products > Get one (erro: not found)
+GET {{baseUrl}}/products/{{emptyGuid}}
 Accept: application/json
 
-### Products - Get one
-GET {{API_HostAddress}}/api/products/{{ProductId}}
-Accept: application/json
+### Products > Deactivate (erro: not found)
+PATCH {{baseUrl}}/products/{{emptyGuid}}/deactivate
+
+### Products > Activate (erro: not found)
+PATCH {{baseUrl}}/products/{{emptyGuid}}/activate
 
 ###
