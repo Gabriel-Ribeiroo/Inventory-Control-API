@@ -10,6 +10,7 @@ using Core.Usecases.Products.Create;
 using Core.Usecases.Products.Deactivate;
 using Core.Usecases.Products.GetAll;
 using Core.Usecases.Products.GetOne;
+using Core.Usecases.Users.SeedAdmin;
 
 public static class Usecases
 {
@@ -26,6 +27,8 @@ public static class Usecases
         services.AddScoped <GetOneProductUsecase>();
         services.AddScoped<ActivateProductUsecase>();
         services.AddScoped<DeactivateProductUsecase>();
+
+        services.AddScoped<SeedAdminUsecase>();
 
         return services; 
     }
