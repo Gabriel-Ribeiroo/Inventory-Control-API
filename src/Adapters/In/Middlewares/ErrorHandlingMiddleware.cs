@@ -33,6 +33,7 @@ public sealed class ErrorHandlingMiddleware(RequestDelegate next, ILogger<ErrorH
     {
         ValidationException e => (StatusCodes.Status400BadRequest, FromDomain(e)),
         NotFoundException e => (StatusCodes.Status404NotFound, FromDomain(e)),
+        UnauthorizedException e => (StatusCodes.Status401Unauthorized, FromDomain(e)), 
         DomainException e => (StatusCodes.Status422UnprocessableEntity, FromDomain(e)),
         _ => (
             StatusCodes.Status500InternalServerError,
