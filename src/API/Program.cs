@@ -2,7 +2,6 @@ namespace API;
 
 using Adapters.In.Middlewares;
 using API.DI;
-using Core.Usecases.Users.SeedAdmin;
 
 public partial class Program {
 
@@ -15,6 +14,7 @@ public partial class Program {
         builder.Services.AddRepositories();
         builder.Services.AddServices();
         builder.Services.AddAdaptersControllers();
+        builder.Services.AddAuth(builder.Configuration); 
         builder.Services.AddDatabase(builder.Configuration);
 
         var app = builder.Build();
@@ -27,6 +27,8 @@ public partial class Program {
 
         app.UseHttpsRedirection();
 
+        // Must come before UseAuthorization 
+        app.UseAuthentication();
         app.UseAuthorization();
 
         app.MapControllers();
