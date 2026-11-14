@@ -1,6 +1,8 @@
 ﻿namespace Adapters.In.Controllers.Users;
 
 using Adapters.In.Controllers.Users.Dtos;
+using Core.Usecases.Users.Activate;
+using Core.Usecases.Users.Deactivate;
 using Core.Usecases.Users.Login;
 using Core.Usecases.Users.Register;
 using Microsoft.AspNetCore.Authorization;
@@ -27,6 +29,24 @@ public sealed class UserController : ControllerBase
         var result = await usecase.ExecuteAsync(dto.ToCommand(), ct);
 
         return Ok(result); 
+    }
+
+    [HttpPatch("{id:guid}/activate")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> ActivateAsync([FromServices] ActivateUserUsecase usecase, [FromRoute] Guid id, CancellationToken ct)
+    {
+        await usecase.ExecuteAsync(id, ct);
+        return NoContent();
+    }
+
+    [HttpPatch("{id:guid}/deactivate")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> DeactivateAsync([FromServices] DeactivateUserUsecase usecase, [FromRoute] Guid id, CancellationToken ct)
+    {
+        var requesterId = Guid.Parse(User.Identity!.Name!);
+
+        await usecase.ExecuteAsync(id, requesterId, ct);
+        return NoContent();
     }
 
 }
