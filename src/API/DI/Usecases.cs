@@ -11,6 +11,7 @@ using Core.Usecases.Products.Deactivate;
 using Core.Usecases.Products.GetAll;
 using Core.Usecases.Products.GetOne;
 using Core.Usecases.Users.Login;
+using Core.Usecases.Users.Register;
 using Core.Usecases.Users.SeedAdmin;
 
 public static class Usecases
@@ -30,7 +31,8 @@ public static class Usecases
         services.AddScoped<DeactivateProductUsecase>();
 
         services.AddScoped<SeedAdminUsecase>();
-        services.AddScoped<LoginUsecase>(); 
+        services.AddScoped<LoginUsecase>();
+        services.AddScoped<RegisterUsecase>();
 
         return services; 
     }
