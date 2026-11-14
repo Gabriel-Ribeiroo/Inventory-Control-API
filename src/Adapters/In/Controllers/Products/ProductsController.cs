@@ -19,9 +19,9 @@ public sealed class ProductsController : ControllerBase
         var command = dto.ToCommand();
         var result = await usecase.ExecuteAsync(command, ct);
 
-        return Ok(result); 
+        return CreatedAtAction(nameof(GetOneAsync), new { id = result.Product.Id }, result); 
     }
-
+    
     [HttpGet]
     public async Task<IActionResult> GetAllAsync([FromServices] GetAllProductsUsecase usecase, CancellationToken ct)
     {

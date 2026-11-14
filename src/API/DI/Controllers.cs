@@ -6,7 +6,7 @@ public static class Controllers
 {
     public static IServiceCollection AddAdaptersControllers(this IServiceCollection services)
     {
-        services.AddControllers()
+        services.AddControllers(options => options.SuppressAsyncSuffixInActionNames = false)
             .AddApplicationPart(typeof(CategoryController).Assembly);
 
         return services;

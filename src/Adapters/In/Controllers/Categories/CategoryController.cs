@@ -17,25 +17,25 @@ public sealed class CategoryController : ControllerBase
     public async Task<IActionResult> CreateAsync([FromServices] CreateCategoryUsecase usecase, [FromBody] CreateDTO dto, CancellationToken ct) 
     {
         var command = dto.ToCommand();
-        var category = await usecase.ExecuteAsync(command, ct);
+        var result = await usecase.ExecuteAsync(command, ct);
 
-        return Ok(category); 
+        return CreatedAtAction(nameof(GetOneAsync), new { id = result.Category.Id }, result); 
     }
 
     [HttpGet]
     public async Task<IActionResult> GetAllAsync([FromServices] GetAllCategoriesUsecase usecase, CancellationToken ct) 
     {
-        var categories = await usecase.ExecuteAsync(ct);
+        var result = await usecase.ExecuteAsync(ct);
 
-        return Ok(categories); 
+        return Ok(result); 
     }
 
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetOneAsync([FromServices] GetOneCategoryUsecase usecase, [FromRoute] Guid id, CancellationToken ct)
     {
-        var category = await usecase.ExecuteAsync(id, ct);
+        var result = await usecase.ExecuteAsync(id, ct);
 
-        return Ok(category); 
+        return Ok(result); 
     }
 
     [HttpPatch("{id:guid}/deactivate")]
