@@ -12,17 +12,19 @@ public class Product
     public string Barcode { get; init; } = string.Empty; 
     public decimal Price { get; init; }
     public int MinimumStock { get; init; }
+    public int CurrentStock { get; private set; }
     public bool IsActive { get; private set; }
     public Guid CategoryId { get; init; }
 
-    private Product(Guid id, string name, string barcode, decimal price, int minimumStock, bool isActive, Guid categoryId)
+    private Product(Guid id, string name, string barcode, decimal price, int minimumStock, int currentStock, bool isActive, Guid categoryId)
     {
         Id = id;
         Name = name;
         Barcode = barcode;
         Price = price;
         MinimumStock = minimumStock;
-        IsActive = isActive; 
+        CurrentStock = currentStock;
+        IsActive = isActive;
         CategoryId = categoryId;
     }
 
@@ -39,10 +41,32 @@ public class Product
         if (!result.IsValid)
             throw new ValidationException(errors: result.Errors);
 
-        return new Product(Guid.CreateVersion7(), name!, barcode!, price, minimumStock, true, categoryId);        
+        return new Product(Guid.CreateVersion7(), name!, barcode!, price, minimumStock, 0, true, categoryId);        
     }
 
     public void Activate() => IsActive = true;
-    public void Deactivate() => IsActive = false; 
-   
+    public void Deactivate() => IsActive = false;
+
+    public void AddStock(int quantity)
+    {
+        EnsurePositive(quantity);
+        CurrentStock += quantity;
+    }
+
+    public void RemoveStock(int quantity)
+    {
+        EnsurePositive(quantity);
+
+        if (quantity > CurrentStock)
+            throw new ConflictException($"Insufficient stock: requested {quantity}, available {CurrentStock}");
+
+        CurrentStock -= quantity;
+    }
+
+    private static void EnsurePositive(int quantity)
+    {
+        if (quantity <= 0)
+            throw new ValidationException(errors: ["Quantity must be greater than zero"]);
+    }
+
 }

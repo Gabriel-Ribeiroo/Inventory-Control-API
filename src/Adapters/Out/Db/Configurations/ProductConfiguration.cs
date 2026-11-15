@@ -13,6 +13,10 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
 
         builder.Property(p => p.Name).IsRequired().HasMaxLength(100);
         builder.Property(p => p.MinimumStock).IsRequired().HasDefaultValue(0);
+
+        // Concurrency token: UPDATE only succeeds if CurrentStock still holds the value that was read.
+        // Two simultaneous movements on the same product -> the second gets DbUpdateConcurrencyException (409).
+        builder.Property(p => p.CurrentStock).IsRequired().HasDefaultValue(0).IsConcurrencyToken();
         builder.Property(p => p.Barcode).IsRequired().HasMaxLength(13);
         builder.Property(p => p.IsActive).IsRequired();
         builder.HasIndex(p => p.Barcode).IsUnique();
@@ -23,6 +27,7 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.ToTable(t =>
         {
             t.HasCheckConstraint("CK_Products_MinimumStock", "MinimumStock >= 0");
+            t.HasCheckConstraint("CK_Products_CurrentStock", "CurrentStock >= 0");
             t.HasCheckConstraint("CK_Products_Price", "Price >= 0");
         });
 

@@ -57,6 +57,12 @@ namespace Adapters.Out.Db.Migrations
                     b.Property<Guid>("CategoryId")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("CurrentStock")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(0);
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("INTEGER");
 
@@ -83,6 +89,8 @@ namespace Adapters.Out.Db.Migrations
 
                     b.ToTable("Products", t =>
                         {
+                            t.HasCheckConstraint("CK_Products_CurrentStock", "CurrentStock >= 0");
+
                             t.HasCheckConstraint("CK_Products_MinimumStock", "MinimumStock >= 0");
 
                             t.HasCheckConstraint("CK_Products_Price", "Price >= 0");

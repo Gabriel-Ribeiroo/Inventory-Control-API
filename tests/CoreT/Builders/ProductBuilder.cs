@@ -11,6 +11,7 @@ public sealed class ProductBuilder
     private int minimumStock = 5;
     private Guid categoryId = Guid.CreateVersion7();
     private bool active = true;
+    private int currentStock = 0;
 
     public static ProductBuilder AProduct() => new();
 
@@ -20,10 +21,14 @@ public sealed class ProductBuilder
     public ProductBuilder WithMinimumStock(int value) { minimumStock = value; return this; }
     public ProductBuilder WithCategory(Guid value) { categoryId = value; return this; }
     public ProductBuilder Inactive() { active = false; return this; }
+    public ProductBuilder WithStock(int value) { currentStock = value; return this; }
 
     public Product Build()
     {
         var product = Product.Create(name, barcode, price, minimumStock, categoryId);
+
+        if (currentStock > 0)
+            product.AddStock(currentStock);
 
         if (!active)
             product.Deactivate();

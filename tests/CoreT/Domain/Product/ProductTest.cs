@@ -21,7 +21,8 @@ public class ProductTest
         Assert.Equal(validPrice, product.Price);
         Assert.Equal(validMinimumStock, product.MinimumStock);
         Assert.Equal(validCategoryId, product.CategoryId);
-        Assert.True(product.IsActive); 
+        Assert.Equal(0, product.CurrentStock);
+        Assert.True(product.IsActive);
     }
 
     [Fact]
@@ -54,6 +55,67 @@ public class ProductTest
         product.Activate();
 
         Assert.True(product.IsActive);
+    }
+
+    [Fact]
+    public void AddStock_WhenPositiveQuantity_ShouldIncreaseCurrentStock()
+    {
+        Product product = AProduct().WithStock(10);
+
+        product.AddStock(5);
+
+        Assert.Equal(15, product.CurrentStock);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void AddStock_WhenQuantityNotPositive_ShouldThrowValidationException(int quantity)
+    {
+        Product product = AProduct().WithStock(10);
+
+        Assert.Throws<ValidationException>(() => product.AddStock(quantity));
+        Assert.Equal(10, product.CurrentStock);
+    }
+
+    [Fact]
+    public void RemoveStock_WhenEnoughStock_ShouldDecreaseCurrentStock()
+    {
+        Product product = AProduct().WithStock(10);
+
+        product.RemoveStock(4);
+
+        Assert.Equal(6, product.CurrentStock);
+    }
+
+    [Fact]
+    public void RemoveStock_WhenRemovingAllStock_ShouldLeaveZero()
+    {
+        Product product = AProduct().WithStock(10);
+
+        product.RemoveStock(10);
+
+        Assert.Equal(0, product.CurrentStock);
+    }
+
+    [Fact]
+    public void RemoveStock_WhenInsufficientStock_ShouldThrowConflictException()
+    {
+        Product product = AProduct().WithStock(3);
+
+        Assert.Throws<ConflictException>(() => product.RemoveStock(4));
+        Assert.Equal(3, product.CurrentStock);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void RemoveStock_WhenQuantityNotPositive_ShouldThrowValidationException(int quantity)
+    {
+        Product product = AProduct().WithStock(10);
+
+        Assert.Throws<ValidationException>(() => product.RemoveStock(quantity));
+        Assert.Equal(10, product.CurrentStock);
     }
 
 }
