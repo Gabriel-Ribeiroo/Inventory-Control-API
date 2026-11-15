@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using Core.Out.Auth;
+using Core.Out.Repositories;
 
 public static class Auth
 {
@@ -36,6 +37,25 @@ public static class Auth
                     ClockSkew = TimeSpan.FromSeconds(30),
                     RoleClaimType = "role",
                     NameClaimType = "sub",
+                };
+
+                o.Events = new JwtBearerEvents
+                {
+                    OnTokenValidated = async ctx =>
+                    {
+                        var sub = ctx.Principal?.FindFirst("sub")?.Value;
+                        if (!Guid.TryParse(sub, out var userId))
+                        {
+                            ctx.Fail("Invalid subject");
+                            return;
+                        }
+
+                        var repo = ctx.HttpContext.RequestServices.GetRequiredService<IUserRepository>();
+                        var user = await repo.GetOneByIdAsync(userId, ctx.HttpContext.RequestAborted);
+
+                        if (user is null || !user.IsActive)
+                            ctx.Fail("User inactive or not found");
+                    }
                 };
             });
 
