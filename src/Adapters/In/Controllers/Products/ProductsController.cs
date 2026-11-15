@@ -6,6 +6,7 @@ using Core.Usecases.Products.Create;
 using Core.Usecases.Products.Deactivate;
 using Core.Usecases.Products.GetAll;
 using Core.Usecases.Products.GetOne;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 [ApiController]
@@ -14,6 +15,7 @@ public sealed class ProductsController : ControllerBase
 {
 
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> CreateAsync([FromServices] CreateProductUsecase usecase, [FromBody] CreateDTO dto, CancellationToken ct) 
     {
         var command = dto.ToCommand();
@@ -37,6 +39,7 @@ public sealed class ProductsController : ControllerBase
     }
 
     [HttpPatch("{id:guid}/deactivate")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeactivateAsync([FromServices] DeactivateProductUsecase usecase, [FromRoute] Guid id, CancellationToken ct)
     {
         await usecase.ExecuteAsync(id, ct);
@@ -45,6 +48,7 @@ public sealed class ProductsController : ControllerBase
     }
 
     [HttpPatch("{id:guid}/activate")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> ActivateAsync([FromServices] ActivateProductUsecase usecase, [FromRoute] Guid id, CancellationToken ct)
     {
         await usecase.ExecuteAsync(id, ct);

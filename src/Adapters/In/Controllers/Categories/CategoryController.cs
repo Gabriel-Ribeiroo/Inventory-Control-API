@@ -6,6 +6,7 @@ using Core.Usecases.Categories.Create;
 using Core.Usecases.Categories.Deactivate;
 using Core.Usecases.Categories.GetAll;
 using Core.Usecases.Categories.GetOne;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 [ApiController]
@@ -14,6 +15,7 @@ public sealed class CategoryController : ControllerBase
 {
 
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> CreateAsync([FromServices] CreateCategoryUsecase usecase, [FromBody] CreateDTO dto, CancellationToken ct) 
     {
         var command = dto.ToCommand();
@@ -39,6 +41,7 @@ public sealed class CategoryController : ControllerBase
     }
 
     [HttpPatch("{id:guid}/deactivate")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeactivateAsync([FromServices] DeactivateCategoryUsecase usecase, [FromRoute] Guid id, CancellationToken ct)
     {
         await usecase.ExecuteAsync(id, ct);
@@ -47,6 +50,7 @@ public sealed class CategoryController : ControllerBase
     }
 
     [HttpPatch("{id:guid}/activate")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> ActivateAsync([FromServices] ActivateCategoryUsecase usecase, [FromRoute] Guid id, CancellationToken ct)
     {
         await usecase.ExecuteAsync(id, ct);
