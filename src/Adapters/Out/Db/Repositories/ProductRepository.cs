@@ -30,4 +30,9 @@ public class ProductRepository(AppDbContext db) : IProductRepository
         await db.SaveChangesAsync(ct); 
     }
 
+    public void RegisterUpdate(Product product)
+    {
+        db.Products.Update(product); 
+    }
+
 }

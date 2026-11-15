@@ -7,4 +7,5 @@ public interface IProductRepository {
     Task<List<Product>> GetAllAsync(CancellationToken ct);
     Task<Product?> GetOneAsync(Guid id, CancellationToken ct);
     Task UpdateAsync(Product product, CancellationToken ct);
+    void RegisterUpdate(Product product); 
 }

@@ -9,6 +9,7 @@ public sealed class FakeProductRepository : IProductRepository
     public List<Product> Items { get; } = []; 
     public List<CancellationToken> ReceivedTokens { get; private set; } = [];
     public Product? LastUpdated { get; private set; }
+    public List<Product> RegisteredUpdates { get; } = [];
 
     public Task<Product> CreateAsync(Product product, CancellationToken ct)
     {
@@ -42,7 +43,12 @@ public sealed class FakeProductRepository : IProductRepository
 
         Items[productIndex] = product;
         LastUpdated = product; 
-    } 
+    }
+
+    public void RegisterUpdate(Product product)
+    {
+        RegisteredUpdates.Add(product);
+    }
 
     private void BeforeEach(CancellationToken ct)
     {
