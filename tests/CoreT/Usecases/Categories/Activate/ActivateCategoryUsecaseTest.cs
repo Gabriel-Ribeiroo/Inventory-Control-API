@@ -10,9 +10,6 @@ public class ActivateCategoryUsecaseTest
     private readonly FakeCategoryRepository repo = new();
     private readonly ActivateCategoryUsecase sut;
 
-    private readonly string name = "Category";
-    private readonly string description = "Some description";
-
     public ActivateCategoryUsecaseTest()
     {
         sut = new ActivateCategoryUsecase(repo);
@@ -21,9 +18,7 @@ public class ActivateCategoryUsecaseTest
     [Fact]
     public async Task ExecuteAsync_CategoryFound_ActivatesCategory()
     {
-        var category = Category.Create(name, description);
-        category.Deactivate();
-
+        Category category = ACategory().Inactive();
         repo.WithItems(category);
 
         await sut.ExecuteAsync(category.Id, CancellationToken.None);
@@ -43,7 +38,7 @@ public class ActivateCategoryUsecaseTest
     [Fact]
     public async Task ExecuteAsync_RepassCancellationTokenToRepo()
     {
-        var category = Category.Create(name, description);
+        Category category = ACategory();
         repo.WithItems(category);
 
         using var cts = new CancellationTokenSource();

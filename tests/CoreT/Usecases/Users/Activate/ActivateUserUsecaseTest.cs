@@ -8,23 +8,17 @@ public sealed class ActivateUserUsecaseTest
 {
 
     private readonly FakeUserRepository repo = new();
-    private readonly FakePasswordHasher hasher = new();
     private readonly ActivateUserUsecase sut;
-
-    private readonly User user;
 
     public ActivateUserUsecaseTest()
     {
         sut = new(repo);
-
-        // On creating user is by default active
-        user = User.Create("user@email.com", "User", hasher.Hash("Password123@"), UserRole.Operator);
     }
 
     [Fact]
     public async Task ExecuteAsync_WhenUserIsDeactivated_CallsUpdate()
     {
-        user.Deactivate(); 
+        User user = AUser().Inactive();
         repo.WithItems(user);
 
         await sut.ExecuteAsync(user.Id, CancellationToken.None);
@@ -39,6 +33,7 @@ public sealed class ActivateUserUsecaseTest
     [Fact]
     public async Task ExecuteAsync_WhenUserAlreadyActive_ReturnsWithoutUpdating()
     {
+        User user = AUser();
         repo.WithItems(user);
 
         await sut.ExecuteAsync(user.Id, CancellationToken.None);
@@ -48,7 +43,7 @@ public sealed class ActivateUserUsecaseTest
     [Fact]
     public async Task ExecuteAsync_RepassCancellationTokenToRepo()
     {
-        user.Deactivate();
+        User user = AUser().Inactive();
         repo.WithItems(user);
 
         using var cts = new CancellationTokenSource();

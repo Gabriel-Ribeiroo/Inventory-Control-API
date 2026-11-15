@@ -18,7 +18,7 @@ public class DeactivateProductUsecaseTest
     [Fact]
     public async Task ExecuteAsync_ProductFound_DeactivatesProduct()
     {
-        var product = Product.Create("Product 1", "7891234567895", 10.0m, 5, Guid.NewGuid());
+        Product product = AProduct();
         repo.WithItems(product);
 
         await sut.ExecuteAsync(product.Id, CancellationToken.None);
@@ -38,7 +38,7 @@ public class DeactivateProductUsecaseTest
     [Fact]
     public async Task ExecuteAsync_RepassCancellationTokenToRepo()
     {
-        var product = Product.Create("Product 1", "7891234567895", 10.0m, 5, Guid.NewGuid());
+        Product product = AProduct();
         repo.WithItems(product);
 
         using var cts = new CancellationTokenSource();

@@ -17,8 +17,8 @@ public class GetOneProductUsecaseTest
     [Fact]
     public async Task ExecuteAsync_ProductFound_ReturnsResponseWithProduct()
     {
-        var first = Product.Create("Product 1", "7891234567895", 10.0m, 5, Guid.NewGuid());
-        var second = Product.Create("Product 2", "7894561239879", 20.0m, 10, Guid.NewGuid());
+        Product first = AProduct();
+        Product second = AProduct();
         repo.WithItems(first, second);
 
         var response = await sut.ExecuteAsync(second.Id, CancellationToken.None);
@@ -36,7 +36,7 @@ public class GetOneProductUsecaseTest
     [Fact]
     public async Task ExecuteAsync_RepassCancellationTokenToRepo()
     {
-        var product = Product.Create("Product 1", "7891234567895", 10.0m, 5, Guid.NewGuid());
+        Product product = AProduct();
         repo.Items.Add(product);
 
         using var cts = new CancellationTokenSource();

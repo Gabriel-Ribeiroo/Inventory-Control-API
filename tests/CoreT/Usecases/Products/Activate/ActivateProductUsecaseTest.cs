@@ -18,9 +18,7 @@ public class ActivateProductUsecaseTest
     [Fact]
     public async Task ExecuteAsync_ProductFound_ActivatesProduct()
     {
-        var product = Product.Create("Product 1", "7891234567895", 10.0m, 5, Guid.NewGuid());
-        product.Deactivate();
-
+        Product product = AProduct().Inactive();
         repo.WithItems(product);
 
         await sut.ExecuteAsync(product.Id, CancellationToken.None);
@@ -40,7 +38,7 @@ public class ActivateProductUsecaseTest
     [Fact]
     public async Task ExecuteAsync_RepassCancellationTokenToRepo()
     {
-        var product = Product.Create("Product 1", "7891234567895", 10.0m, 5, Guid.NewGuid());
+        Product product = AProduct();
         repo.WithItems(product);
 
         using var cts = new CancellationTokenSource();

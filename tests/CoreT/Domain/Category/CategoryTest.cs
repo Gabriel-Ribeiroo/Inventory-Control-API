@@ -31,7 +31,7 @@ public class CategoryTest
     [Fact]
     public void Deactivate_SetIsActiveToFalse()
     {
-        var category = Category.Create(name, description);
+        Category category = ACategory();
         category.Deactivate();
 
         Assert.False(category.IsActive);     
@@ -40,8 +40,7 @@ public class CategoryTest
     [Fact]
     public void Activate_SetIsActiveToTrue()
     {
-        var category = Category.Create(name, description);
-        category.Deactivate();
+        Category category = ACategory().Inactive();
         category.Activate();
 
         Assert.True(category.IsActive);

@@ -16,6 +16,9 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Using Include="CoreT.Builders.ProductBuilder" Static="true" />
+    <Using Include="CoreT.Builders.CategoryBuilder" Static="true" />
+    <Using Include="CoreT.Builders.UserBuilder" Static="true" />
   </ItemGroup>
 
 	<ItemGroup>

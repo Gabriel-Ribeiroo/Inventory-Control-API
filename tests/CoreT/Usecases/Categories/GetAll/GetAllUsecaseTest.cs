@@ -24,8 +24,8 @@ public class GetAllUsecaseTest
     [Fact]
     public async Task ExecuteAsync_WhenThereAreCategories_ReturnsResponseWithCategories()
     {
-        var first = Category.Create("Category 1", null);
-        var second = Category.Create("Category 2", null); 
+        Category first = ACategory();
+        Category second = ACategory();
         repo.WithItems(first, second);
 
         var response = await sut.ExecuteAsync(CancellationToken.None);

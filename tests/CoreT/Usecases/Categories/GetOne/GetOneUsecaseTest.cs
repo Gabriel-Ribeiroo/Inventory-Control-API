@@ -17,8 +17,8 @@ public class GetOneUsecaseTest
     [Fact]
     public async Task ExecuteAsync_CategoryFound_ReturnsResponseWithCategory()
     {
-        var category = Category.Create("Category 1", "Some description");
-        repo.WithItems(Category.Create("Category 2", null), category);
+        Category category = ACategory();
+        repo.WithItems(ACategory(), category);
 
         var response = await sut.ExecuteAsync(category.Id, CancellationToken.None);
 
@@ -38,7 +38,7 @@ public class GetOneUsecaseTest
     {
         using var cts = new CancellationTokenSource();
 
-        var category = Category.Create("Category", "Some description"); 
+        Category category = ACategory();
         repo.WithItems(category);
 
         await sut.ExecuteAsync(category.Id, cts.Token);

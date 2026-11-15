@@ -41,7 +41,7 @@ public class ProductTest
     [Fact]
     public void Deactivate_SetIsActiveToFalse()
     {
-        var product = Product.Create(validName, validBarcode, validPrice, validMinimumStock, validCategoryId);
+        Product product = AProduct();
 
         product.Deactivate();
         Assert.False(product.IsActive);
@@ -50,8 +50,7 @@ public class ProductTest
     [Fact]
     public void Activate_SetIsActiveToTrue()
     {
-        var product = Product.Create(validName, validBarcode, validPrice, validMinimumStock, validCategoryId);
-        product.Deactivate();
+        Product product = AProduct().Inactive();
         product.Activate();
 
         Assert.True(product.IsActive);

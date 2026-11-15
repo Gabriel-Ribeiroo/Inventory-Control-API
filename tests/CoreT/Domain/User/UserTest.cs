@@ -37,7 +37,7 @@ public class UserTest
     [Fact]
     public void Deactivate_SetIsActiveToFalse()
     {
-        var user = User.Create(validEmail, validName, validPasswordHash, validRole);
+        User user = AUser();
 
         user.Deactivate();
 
@@ -47,8 +47,7 @@ public class UserTest
     [Fact]
     public void Activate_SetIsActiveToTrue()
     {
-        var user = User.Create(validEmail, validName, validPasswordHash, validRole);
-        user.Deactivate();
+        User user = AUser().Inactive();
         user.Activate();
 
         Assert.True(user.IsActive);

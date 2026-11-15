@@ -38,7 +38,7 @@ public class SeedAdminUsecaseTest
     [Fact] 
     public async Task ExecuteAsync_ThereIsAlreadyAdminUser_ReturnsWithoutCreatingNewUser()
     {
-        var user = User.Create(email, name, hasher.Hash(password), UserRole.Admin);
+        User user = AUser().AsAdmin();
         repo.WithItems(user);
 
         var command = new SeedAdminCommand(email, password, name);

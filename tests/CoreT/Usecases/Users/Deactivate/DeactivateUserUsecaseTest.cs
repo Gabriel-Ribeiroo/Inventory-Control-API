@@ -8,23 +8,19 @@ public sealed class DeactivateUserUsecaseTest
 {
 
     private readonly FakeUserRepository repo = new();
-    private readonly FakePasswordHasher hasher = new();
     private readonly DeactivateUserUsecase sut;
 
-    private readonly User user;
     private readonly Guid requesterId = Guid.CreateVersion7();
 
     public DeactivateUserUsecaseTest()
     {
         sut = new(repo);
-
-        // On creating user is by default active
-        user = User.Create("user@email.com", "User", hasher.Hash("Password123@"), UserRole.Operator);
     }
 
     [Fact]
     public async Task ExecuteAsync_WhenUserIsActive_CallsUpdate()
     {
+        User user = AUser();
         repo.WithItems(user);
 
         await sut.ExecuteAsync(user.Id, requesterId, CancellationToken.None);
@@ -39,7 +35,7 @@ public sealed class DeactivateUserUsecaseTest
     [Fact]
     public async Task ExecuteAsync_WhenUserAlreadyDeactivated_ReturnsWithoutUpdating()
     {
-        user.Deactivate();
+        User user = AUser().Inactive();
         repo.WithItems(user);
 
         await sut.ExecuteAsync(user.Id, requesterId, CancellationToken.None);
@@ -49,6 +45,7 @@ public sealed class DeactivateUserUsecaseTest
     [Fact]
     public async Task ExecuteAsync_RepassCancellationTokenToRepo()
     {
+        User user = AUser();
         repo.WithItems(user);
 
         using var cts = new CancellationTokenSource();
@@ -68,7 +65,7 @@ public sealed class DeactivateUserUsecaseTest
     [Fact]
     public async Task ExecuteAsync_WhenRequesterDeactivatesSelf_ThrowsConflictException()
     {
-        var admin = User.Create("admin@email.com", "Admin", hasher.Hash("Password123@"), UserRole.Admin);
+        User admin = AUser().AsAdmin();
         repo.WithItems(admin);
 
         await Assert.ThrowsAsync<ConflictException>(() => sut.ExecuteAsync(admin.Id, admin.Id, CancellationToken.None));
@@ -77,7 +74,7 @@ public sealed class DeactivateUserUsecaseTest
     [Fact]
     public async Task ExecuteAsync_WhenRequesterDeactivatesSelf_DoesNotTouchRepo()
     {
-        var admin = User.Create("admin@email.com", "Admin", hasher.Hash("Password123@"), UserRole.Admin);
+        User admin = AUser().AsAdmin();
         repo.WithItems(admin);
 
         await Assert.ThrowsAsync<ConflictException>(() => sut.ExecuteAsync(admin.Id, admin.Id, CancellationToken.None));

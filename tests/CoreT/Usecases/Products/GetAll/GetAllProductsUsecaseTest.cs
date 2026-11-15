@@ -25,8 +25,8 @@ public class GetAllProductsUsecaseTest
     [Fact]
     public async Task ExecuteAsync_WhenThereAreProducts_ReturnsResponseWithProducts()
     {
-        var first = Product.Create("Product 1", "7891234567895", 100.00m, 1, Guid.CreateVersion7());
-        var second = Product.Create("Product 2", "7894561239879", 100.00m, 1, Guid.CreateVersion7());
+        Product first = AProduct();
+        Product second = AProduct();
 
         repo.WithItems(first, second);
 

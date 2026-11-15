@@ -13,20 +13,17 @@ public sealed class RegisterUsecaseTest
 
     private readonly string email = "user@email.com";
     private readonly string password = "Password123@";
-    private readonly string name = "User"; 
-
-    private readonly User user;
+    private readonly string name = "User";
 
     public RegisterUsecaseTest()
     {
         sut = new(repo, hasher);
-        user = User.Create(email, "User", hasher.Hash(password), UserRole.Operator);
     }
 
     [Fact]
     public async Task ExecuteAsync_ValidCommand_ReturnsUser()
     {
-        repo.WithItems(User.Create("otheruser@email.com", "User", password, UserRole.Operator));
+        repo.WithItems(AUser().WithEmail("otheruser@email.com"));
 
         var command = new RegisterCommand(email, password, name);
 
@@ -67,7 +64,7 @@ public sealed class RegisterUsecaseTest
 
     [Fact]
     public async Task ExecuteAsync_EmailAlreadyInUse_ThrowsConflictException() {
-        repo.WithItems(user); 
+        repo.WithItems(AUser().WithEmail(email));
         
         var command = new RegisterCommand(email, password, name);
 
