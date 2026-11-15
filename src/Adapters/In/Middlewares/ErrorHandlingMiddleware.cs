@@ -21,7 +21,7 @@ public sealed class ErrorHandlingMiddleware(RequestDelegate next, ILogger<ErrorH
             var (status, response) = Map(ex);
 
             if (status == StatusCodes.Status500InternalServerError)
-                logger.LogError(ex, "Unhandled exception on {Method} {Path}", context.Request.Method, context.Request.Path);
+                logger.LogError(ex, "Exceção não tratada em {Method} {Path}", context.Request.Method, context.Request.Path);
 
             context.Response.Clear();
             context.Response.StatusCode = status;
@@ -38,7 +38,7 @@ public sealed class ErrorHandlingMiddleware(RequestDelegate next, ILogger<ErrorH
         DomainException e => (StatusCodes.Status422UnprocessableEntity, FromDomain(e)),
         _ => (
             StatusCodes.Status500InternalServerError,
-            new ErrorResponse("INTERNAL_ERROR", "An unexpected error occurred", ["An unexpected error occurred"])
+            new ErrorResponse("INTERNAL_ERROR", "Ocorreu um erro inesperado.", ["Ocorreu um erro inesperado."])
         ),
     };
 

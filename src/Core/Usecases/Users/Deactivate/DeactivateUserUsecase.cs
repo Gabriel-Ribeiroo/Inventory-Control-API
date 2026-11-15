@@ -9,10 +9,10 @@ public sealed class DeactivateUserUsecase(IUserRepository repo)
     public async Task ExecuteAsync(Guid id, Guid requesterId, CancellationToken ct)
     {
         if (id == requesterId)
-            throw new ConflictException("You cannot deactivate your own user");
+            throw new ConflictException("Você não pode desativar o seu próprio usuário.");
 
         var user = await repo.GetOneByIdAsync(id, ct) ??
-            throw new NotFoundException("User not found");
+            throw new NotFoundException("Usuário não encontrado.");
 
         if (!user.IsActive) return;
 

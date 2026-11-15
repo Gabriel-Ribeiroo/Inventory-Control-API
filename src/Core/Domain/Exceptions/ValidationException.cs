@@ -1,6 +1,6 @@
 ﻿namespace Core.Domain.Exceptions;
 
 public sealed class ValidationException(
-    string message = "One or more validation errors found", 
+    string message = "Um ou mais erros de validação foram encontrados.", 
     List<string>? errors = null
 ) : DomainException("VALIDATION_ERROR", message, errors) {}

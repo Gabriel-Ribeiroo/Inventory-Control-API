@@ -13,7 +13,7 @@ public sealed class LoginUsecase(IUserRepository repo, IPasswordHasher hasher, I
         var user = await repo.GetByEmailAsync(command.Email, ct);
 
         if (user is null || !user.IsActive || !hasher.Verify(user.PasswordHash, command.Password))
-            throw new UnauthorizedException("Invalid email or password");
+            throw new UnauthorizedException("E-mail ou senha inválidos.");
 
         var token = tokenGenerator.Generate(user);
 

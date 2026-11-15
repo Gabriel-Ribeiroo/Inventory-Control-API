@@ -14,7 +14,7 @@ public sealed class RegisterUsecase(IUserRepository repo, IPasswordHasher hasher
        var isEmailAlreadyInUse = await repo.GetByEmailAsync(command.Email, ct);
 
         if (isEmailAlreadyInUse is not null)
-            throw new ConflictException("Email already in use");
+            throw new ConflictException("Este e-mail já está em uso.");
 
         var passwordValidationResult = PasswordValidator.Validate(command.Password);
 

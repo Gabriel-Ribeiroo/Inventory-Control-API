@@ -2,7 +2,7 @@
 
 public abstract class DomainException(
     string code = "DOMAIN_ERROR", 
-    string message = "One or more domain errors found", 
+    string message = "Um ou mais erros de domínio foram encontrados.", 
     List<string>? errors = null
 ) : Exception(message) {
     public string Code { get; init; } = code;

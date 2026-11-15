@@ -8,7 +8,7 @@ public class ActivateProductUsecase(IProductRepository repo)
     public async Task ExecuteAsync(Guid id, CancellationToken ct)
     {
         var product = await repo.GetOneAsync(id, ct) ??
-            throw new NotFoundException("Product not found");
+            throw new NotFoundException("Produto não encontrado.");
 
         product.Activate();
 

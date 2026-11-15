@@ -58,7 +58,7 @@ public class Product
         EnsurePositive(quantity);
 
         if (quantity > CurrentStock)
-            throw new ConflictException($"Insufficient stock: requested {quantity}, available {CurrentStock}");
+            throw new ConflictException($"Estoque insuficiente: solicitado {quantity}, disponível {CurrentStock}.");
 
         CurrentStock -= quantity;
     }
@@ -66,7 +66,7 @@ public class Product
     private static void EnsurePositive(int quantity)
     {
         if (quantity <= 0)
-            throw new ValidationException(errors: ["Quantity must be greater than zero"]);
+            throw new ValidationException(errors: ["A quantidade deve ser maior que zero."]);
     }
 
 }

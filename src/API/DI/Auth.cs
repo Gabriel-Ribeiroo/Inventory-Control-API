@@ -17,7 +17,7 @@ public static class Auth
         var jwt = section.Get<JwtOptions>()!;
 
         if (string.IsNullOrWhiteSpace(jwt.Key) || Encoding.UTF8.GetByteCount(jwt.Key) < 32)
-            throw new InvalidOperationException("Configure Jwt:Key (min 32 bytes)");
+            throw new InvalidOperationException("Configure Jwt:Key (mínimo de 32 bytes).");
 
         services.AddSingleton<ITokenGenerator, JwtGenerator>();
 
@@ -46,7 +46,7 @@ public static class Auth
                         var sub = ctx.Principal?.FindFirst("sub")?.Value;
                         if (!Guid.TryParse(sub, out var userId))
                         {
-                            ctx.Fail("Invalid subject");
+                            ctx.Fail("Subject inválido.");
                             return;
                         }
 
@@ -54,7 +54,7 @@ public static class Auth
                         var user = await repo.GetOneByIdAsync(userId, ctx.HttpContext.RequestAborted);
 
                         if (user is null || !user.IsActive)
-                            ctx.Fail("User inactive or not found");
+                            ctx.Fail("Usuário inativo ou não encontrado.");
                     }
                 };
             });

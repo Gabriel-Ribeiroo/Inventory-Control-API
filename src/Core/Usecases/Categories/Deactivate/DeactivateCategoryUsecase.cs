@@ -9,7 +9,7 @@ public class DeactivateCategoryUsecase(ICategoryRepository repo)
     public async Task ExecuteAsync(Guid id, CancellationToken ct)
     {
         var category = await repo.GetOneAsync(id, ct) ?? 
-            throw new NotFoundException("Category not found");
+            throw new NotFoundException("Categoria não encontrada.");
 
         category.Deactivate(); 
 

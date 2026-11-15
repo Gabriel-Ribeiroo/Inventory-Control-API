@@ -10,7 +10,7 @@ public static class DatabaseDI
 	public static IServiceCollection AddDatabase(this IServiceCollection services, IConfiguration configuration)
 	{
 		var connectionString = configuration.GetConnectionString("DefaultConnection")
-				?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+				?? throw new InvalidOperationException("Connection string 'DefaultConnection' não encontrada.");
 
 		services.AddDbContext<AppDbContext>(options => options.UseSqlite(connectionString));
 

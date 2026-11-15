@@ -16,7 +16,7 @@ public sealed class SeedAdminUsecase(IUserRepository repo, IPasswordHasher hashe
         if (isThereAnyAdmin) return;
 
         if (string.IsNullOrWhiteSpace(command.Email) || string.IsNullOrWhiteSpace(command.Name) || string.IsNullOrWhiteSpace(command.Password))
-            throw new InvalidOperationException("Configure AdminSeed:Name, AdminSeed:Email, AdminSeed:Password");
+            throw new InvalidOperationException("Configure AdminSeed:Name, AdminSeed:Email e AdminSeed:Password.");
 
         var passwordValidationResult = PasswordValidator.Validate(command.Password);
 
