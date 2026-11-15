@@ -2,6 +2,7 @@ namespace Adapters.In.Controllers.Transactions;
 
 using Adapters.In.Controllers.Transactions.Dtos;
 using Core.Usecases.Transactions.Create;
+using Core.Usecases.Transactions.GetAll;
 using Core.Usecases.Transactions.GetOne;
 using Microsoft.AspNetCore.Mvc;
 
@@ -20,6 +21,13 @@ public sealed class TransactionsController : ControllerBase
         var result = await usecase.ExecuteAsync(command, ct);
 
         return CreatedAtAction(nameof(GetOneAsync), new { id = result.Transaction.Id }, result);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> GetAllAsync([FromServices] GetAllTransactionsUsecase usecase, CancellationToken ct)
+    {
+        var result = await usecase.ExecuteAsync(ct);
+        return Ok(result);
     }
 
     [HttpGet("{id:guid}")]
