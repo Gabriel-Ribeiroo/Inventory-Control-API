@@ -9,9 +9,9 @@ public class Category {
     public string? Description { get; init; } = string.Empty; 
     public bool IsActive { get; private set; }
 
-    private Category(string name, string? description, bool isActive)
+    private Category(Guid id, string name, string? description, bool isActive)
     {
-        Id = Guid.CreateVersion7();
+        Id = id;
         Name = name;
         Description = description;
         IsActive = isActive;    
@@ -24,7 +24,7 @@ public class Category {
         if (!result.IsValid)
             throw new ValidationException(errors: result.Errors);
 
-        return new Category(name!, description, true); 
+        return new Category(Guid.CreateVersion7(), name!, description, true); 
     }
 
     public void Activate() => IsActive = true;

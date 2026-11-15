@@ -15,9 +15,9 @@ public class Product
     public bool IsActive { get; private set; }
     public Guid CategoryId { get; init; }
 
-    private Product(string name, string barcode, decimal price, int minimumStock, bool isActive, Guid categoryId)
+    private Product(Guid id, string name, string barcode, decimal price, int minimumStock, bool isActive, Guid categoryId)
     {
-        Id = Guid.CreateVersion7();
+        Id = id;
         Name = name;
         Barcode = barcode;
         Price = price;
@@ -39,7 +39,7 @@ public class Product
         if (!result.IsValid)
             throw new ValidationException(errors: result.Errors);
 
-        return new Product(name!, barcode!, price, minimumStock, true, categoryId);        
+        return new Product(Guid.CreateVersion7(), name!, barcode!, price, minimumStock, true, categoryId);        
     }
 
     public void Activate() => IsActive = true;
