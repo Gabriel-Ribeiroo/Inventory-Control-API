@@ -19,10 +19,11 @@
     <Using Include="CoreT.Builders.ProductBuilder" Static="true" />
     <Using Include="CoreT.Builders.CategoryBuilder" Static="true" />
     <Using Include="CoreT.Builders.UserBuilder" Static="true" />
+    <Using Include="CoreT.Builders.TransactionBuilder" Static="true" />
   </ItemGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\src\Core\Core.csproj" />
 	</ItemGroup>
-    
+
 </Project>

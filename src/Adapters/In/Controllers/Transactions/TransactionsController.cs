@@ -2,6 +2,7 @@ namespace Adapters.In.Controllers.Transactions;
 
 using Adapters.In.Controllers.Transactions.Dtos;
 using Core.Usecases.Transactions.Create;
+using Core.Usecases.Transactions.GetOne;
 using Microsoft.AspNetCore.Mvc;
 
 [ApiController]
@@ -18,6 +19,13 @@ public sealed class TransactionsController : ControllerBase
         var command = dto.ToCommand(userId, username);
         var result = await usecase.ExecuteAsync(command, ct);
 
+        return CreatedAtAction(nameof(GetOneAsync), new { id = result.Transaction.Id }, result);
+    }
+
+    [HttpGet("{id:guid}")]
+    public async Task<IActionResult> GetOneAsync([FromServices] GetOneTransactionUsecase usecase, [FromRoute] Guid id, CancellationToken ct)
+    {
+        var result = await usecase.ExecuteAsync(id, ct);
         return Ok(result);
     }
 

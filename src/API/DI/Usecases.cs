@@ -11,6 +11,7 @@ using Core.Usecases.Products.Deactivate;
 using Core.Usecases.Products.GetAll;
 using Core.Usecases.Products.GetOne;
 using Core.Usecases.Transactions.Create;
+using Core.Usecases.Transactions.GetOne;
 using Core.Usecases.Users.Activate;
 using Core.Usecases.Users.Deactivate;
 using Core.Usecases.Users.Login;
@@ -34,6 +35,7 @@ public static class Usecases
         services.AddScoped<DeactivateProductUsecase>();
 
         services.AddScoped<CreateTransactionUsecase>();
+        services.AddScoped<GetOneTransactionUsecase>();
 
         services.AddScoped<SeedAdminUsecase>();
         services.AddScoped<LoginUsecase>();
