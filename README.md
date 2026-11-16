@@ -129,7 +129,7 @@ Todos exigem `Authorization: Bearer <token>`, exceto o login. O arquivo `src/API
 | Método | Rota | Perfil | Sucesso |
 |---|---|---|---|
 | `POST` | `/api/users/login` | público | 200 + token |
-| `POST` | `/api/users/register` | Admin | 200 |
+| `POST` | `/api/users/register` | Admin | 201 |
 | `PATCH` | `/api/users/{id}/activate` · `/deactivate` | Admin | 204 |
 | `GET` | `/api/categories` · `/api/categories/{id}` | autenticado | 200 |
 | `POST` | `/api/categories` | Admin | 201 + Location |

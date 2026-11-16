@@ -28,7 +28,8 @@ public sealed class UserController : ControllerBase
     {
         var result = await usecase.ExecuteAsync(dto.ToCommand(), ct);
 
-        return Ok(result); 
+        // No GET /api/users/{id} endpoint exists yet, so there is no URL to send in the Location header
+        return Created((string?)null, result);
     }
 
     [HttpPatch("{id:guid}/activate")]
