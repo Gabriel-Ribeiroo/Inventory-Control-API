@@ -55,7 +55,7 @@ Diagrama completo e detalhes das camadas: [`docs/architecture.md`](docs/architec
 |---|---|---|
 | **R1** | Class Library | Projeto `InventoryControlValidation/Lib`: `ProductValidator`, `CategoryValidator`, `BarcodeValidator`, `TransactionValidator`, `UserValidator`, `EmailValidator`, `PasswordValidator`. Sem dependência de ASP.NET Core nem EF Core (`Lib.csproj`) |
 | **R2** | Testes xUnit | Projeto `InventoryControlValidation/Tests`: 110 testes AAA, com `[Theory]` + `[InlineData]` (ex.: `BarcodeValidatorTest`, `ProductValidatorTest`). O back-end tem mais 113 testes em `tests/CoreT` |
-| **R3** | NuGet + SemVer | Feed `InventoryControlValidation/FeedNuGetLocal` com **1.0.0, 1.1.0, 1.2.0 e 2.0.0** · `nuget.config` aponta para o feed · `src/Core/Core.csproj` usa `<PackageReference Include="Lib" Version="2.0.0" />` · Evolução de cada versão justificada no `InventoryControlValidation/CHANGELOG.md` (resumo em [`docs/architecture.md`](docs/architecture.md#-biblioteca-de-validação-e-semver)) · Tags `v1.0.0` a `v2.0.0` no repositório da biblioteca |
+| **R3** | NuGet + SemVer | Feed local `FeedNuGetLocal/` com **1.0.0, 1.1.0, 1.2.0 e 2.0.0** · `nuget.config` aponta para `./FeedNuGetLocal`, com *package source mapping* para o pacote `Lib` vir só desse feed · `src/Core/Core.csproj` usa `<PackageReference Include="Lib" Version="2.0.0" />` · Evolução de cada versão justificada no `InventoryControlValidation/CHANGELOG.md` (resumo em [`docs/architecture.md`](docs/architecture.md#-biblioteca-de-validação-e-semver)) · Tags `v1.0.0` a `v2.0.0` no repositório da biblioteca |
 | **R4** | Web API + DI | Controllers em `src/Adapters/In/Controllers/*` · Regras nos usecases de `src/Core/Usecases/*` (papel dos *Services*) · Registro em `src/API/DI/Usecases.cs`, `Repositories.cs`, `Services.cs`, chamados no `Program.cs` · Injeção via `[FromServices]` |
 | **R5** | EF Core Code First | `src/Adapters/Out/Db/AppDbContext.cs` (SQLite) · 4 entidades · 1:N `Category → Product`, `Product → Transaction`, `User → Transaction` (`Configurations/*`) · 4 migrations em `src/Adapters/Out/Db/Migrations` |
 | **R6** | CRUD + status HTTP | `CategoryController`, `ProductsController`: **201** + `Location` (`CreatedAtAction`), **200**, **204** (activate/deactivate), **400** com mensagens da `Lib` e **404** via `ErrorHandlingMiddleware` · ⚠️ *Update e Delete pendentes* |
@@ -77,28 +77,25 @@ Diagrama completo e detalhes das camadas: [`docs/architecture.md`](docs/architec
   dotnet tool install --global dotnet-ef
   ```
 
-### Estrutura esperada
+### Biblioteca de validação
 
-A biblioteca de validação precisa estar **ao lado** do back-end, porque o `nuget.config` aponta para `../InventoryControlValidation/FeedNuGetLocal`:
+Este repositório já traz os pacotes da biblioteca em `FeedNuGetLocal/`, e o `nuget.config` aponta para essa pasta. Basta clonar e rodar: **não é preciso baixar o código da biblioteca**.
 
-```
-InventoryControl/
-├── InventoryControlBackEnd/      ← este repositório
-└── InventoryControlValidation/   ← biblioteca + FeedNuGetLocal
+O código-fonte e os testes da biblioteca ficam no repositório [InventoryControlValidationLib](https://github.com/Gabriel-Ribeiroo/InventoryControlValidationLib). Para rodar os testes dela:
+
+```bash
+git clone https://github.com/Gabriel-Ribeiroo/InventoryControlValidationLib.git
+cd InventoryControlValidationLib
+dotnet test
 ```
 
 ### Passo a passo
 
 ```bash
-# 1. Testes da biblioteca de validação
-cd InventoryControlValidation
+# 1. Testes do back-end
 dotnet test
 
-# 2. Testes do back-end
-cd ../InventoryControlBackEnd
-dotnet test
-
-# 3. Banco de dados + API
+# 2. Banco de dados + API
 cd src/API
 dotnet ef database update
 dotnet run
@@ -168,5 +165,4 @@ Todos exigem `Authorization: Bearer <token>`, exceto o login. O arquivo `src/API
 - [ ] **Update e Delete** de categorias e produtos (R6)
 - [ ] **Relatório** de estoque (ex.: produtos abaixo do estoque mínimo)
 - [ ] **500 em entradas do usuário**: criar categoria com nome repetido, produto com código de barras repetido ou produto com `categoryId` inexistente hoje retorna 500 em vez de 400/404/409
-- [ ] Unificar back-end, biblioteca e front-end em **um único repositório**, com o `FeedNuGetLocal` versionado (hoje o `.gitignore` da biblioteca ignora `*.nupkg`)
 - [ ] Front-end Angular (R8, R9)

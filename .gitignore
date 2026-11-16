@@ -197,6 +197,8 @@ PublishScripts/
 
 # NuGet Packages
 *.nupkg
+# Except the local feed with the validation library versions, which the API restores from
+!FeedNuGetLocal/*.nupkg
 # NuGet Symbol Packages
 *.snupkg
 # The packages folder can be ignored because of Package Restore

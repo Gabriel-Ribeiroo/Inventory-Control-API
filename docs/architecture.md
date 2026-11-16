@@ -160,7 +160,9 @@ flowchart LR
 
 ## 📚 Biblioteca de validação e SemVer
 
-A `Lib` é um projeto separado, empacotado com `dotnet pack` e publicado no feed local `FeedNuGetLocal`. O `nuget.config` do back-end aponta para esse feed, e o `Core` consome a biblioteca por `PackageReference`.
+A `Lib` é um projeto separado, em outro repositório, empacotado com `dotnet pack`. Os `.nupkg` de cada versão ficam no feed local `FeedNuGetLocal/`, versionado junto com o back-end. O `nuget.config` aponta para esse feed, e o `Core` consome a biblioteca por `PackageReference`, sem nenhuma referência ao código-fonte dela.
+
+Como o nuget.org tem um pacote de outro autor também chamado `Lib`, o `nuget.config` usa *package source mapping*: o pacote `Lib` só pode vir do feed local, e os demais vêm do nuget.org.
 
 | Versão | Mudança | Tipo SemVer |
 |---|---|---|
