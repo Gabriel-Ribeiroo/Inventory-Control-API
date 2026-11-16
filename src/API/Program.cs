@@ -20,7 +20,8 @@ public partial class Program {
 
         var app = builder.Build();
        
-        await app.SeedAdminAsync(); 
+        await app.SeedAdminAsync();
+        await app.SeedSampleDataAsync();
         app.UseErrorHandling();
 
         // Configure the HTTP request pipeline.
