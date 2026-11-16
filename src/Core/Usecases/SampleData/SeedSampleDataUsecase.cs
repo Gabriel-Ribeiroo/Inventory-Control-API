@@ -6,10 +6,6 @@ using Core.Domain.Transaction;
 using Core.Out;
 using Core.Out.Repositories;
 
-/// <summary>
-/// Populates an empty database with demo categories, products and stock transactions.
-/// Runs only when there are no categories yet, so restarting the API does not duplicate data.
-/// </summary>
 public sealed class SeedSampleDataUsecase(
     ICategoryRepository categoriesRepo,
     IProductRepository productsRepo,
