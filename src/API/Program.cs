@@ -16,6 +16,7 @@ public partial class Program {
         builder.Services.AddAdaptersControllers();
         builder.Services.AddAuth(builder.Configuration); 
         builder.Services.AddDatabase(builder.Configuration);
+        builder.Services.AddFrontendCors(builder.Configuration);
 
         var app = builder.Build();
        
@@ -24,6 +25,9 @@ public partial class Program {
 
         // Configure the HTTP request pipeline.
         if (app.Environment.IsDevelopment()) app.MapOpenApi();
+
+        // Before HttpsRedirection and Authentication so preflight (OPTIONS) is answered without redirect or 401
+        app.UseFrontendCors();
 
         app.UseHttpsRedirection();
 
