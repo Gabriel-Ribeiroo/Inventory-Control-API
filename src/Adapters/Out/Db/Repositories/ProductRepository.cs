@@ -25,6 +25,15 @@ public class ProductRepository(AppDbContext db) : IProductRepository
         return await db.Products.FindAsync([id], ct); 
     }
 
+    public async Task<List<Product>> GetAllWithLowStockAsync(CancellationToken ct)
+    {
+        return await db.Products
+            .AsNoTracking()
+            .Where(p => p.CurrentStock < p.MinimumStock)
+            .OrderByDescending(p => p.MinimumStock - p.CurrentStock)
+            .ToListAsync(ct);
+    }
+
     public async Task UpdateAsync(Product product, CancellationToken ct)
     {
         await db.SaveChangesAsync(ct); 

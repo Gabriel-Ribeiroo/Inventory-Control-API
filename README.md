@@ -54,7 +54,7 @@ Diagrama completo e detalhes das camadas: [`docs/architecture.md`](docs/architec
 | Req | Conceito | Onde |
 |---|---|---|
 | **R1** | Class Library | Projeto `InventoryControlValidation/Lib`: `ProductValidator`, `CategoryValidator`, `BarcodeValidator`, `TransactionValidator`, `UserValidator`, `EmailValidator`, `PasswordValidator`. Sem dependência de ASP.NET Core nem EF Core (`Lib.csproj`) |
-| **R2** | Testes xUnit | Projeto `InventoryControlValidation/Tests`: 110 testes AAA, com `[Theory]` + `[InlineData]` (ex.: `BarcodeValidatorTest`, `ProductValidatorTest`). O back-end tem mais 113 testes em `tests/CoreT` |
+| **R2** | Testes xUnit | Projeto `InventoryControlValidation/Tests`: 110 testes AAA, com `[Theory]` + `[InlineData]` (ex.: `BarcodeValidatorTest`, `ProductValidatorTest`). O back-end tem mais 116 testes em `tests/CoreT` |
 | **R3** | NuGet + SemVer | Feed local `FeedNuGetLocal/` com **1.0.0, 1.1.0, 1.2.0 e 2.0.0** · `nuget.config` aponta para `./FeedNuGetLocal`, com *package source mapping* para o pacote `Lib` vir só desse feed · `src/Core/Core.csproj` usa `<PackageReference Include="Lib" Version="2.0.0" />` · Evolução de cada versão justificada no `InventoryControlValidation/CHANGELOG.md` (resumo em [`docs/architecture.md`](docs/architecture.md#-biblioteca-de-validação-e-semver)) · Tags `v1.0.0` a `v2.0.0` no repositório da biblioteca |
 | **R4** | Web API + DI | Controllers em `src/Adapters/In/Controllers/*` · Regras nos usecases de `src/Core/Usecases/*` (papel dos *Services*) · Registro em `src/API/DI/Usecases.cs`, `Repositories.cs`, `Services.cs`, chamados no `Program.cs` · Injeção via `[FromServices]` |
 | **R5** | EF Core Code First | `src/Adapters/Out/Db/AppDbContext.cs` (SQLite) · 4 entidades · 1:N `Category → Product`, `Product → Transaction`, `User → Transaction` (`Configurations/*`) · 4 migrations em `src/Adapters/Out/Db/Migrations` |
@@ -63,7 +63,7 @@ Diagrama completo e detalhes das camadas: [`docs/architecture.md`](docs/architec
 | **R8** | Front-end Angular | ⚠️ *Repositório do front-end* |
 | **R9** | Integração | CORS: `src/API/DI/Cors.cs` (`Cors:AllowedOrigins`) · Erros 400 no formato `{ code, message, errors[] }` para exibição na tela · Login, interceptor e guarda: ⚠️ *no front-end* |
 | Extra | Seed | `SeedAdminUsecase` e `SeedSampleDataUsecase`, chamados em `src/API/DI/Seeds.cs` |
-| Extra | Relatório | ⚠️ *Pendente* |
+| Extra | Relatório | Produtos abaixo do estoque mínimo: `GET /api/products/low-stock` → `GetAllProductsWithLowStockUsecase` → `ProductRepository.GetAllWithLowStockAsync` (ordenado pelo maior déficit) |
 
 ---
 
@@ -132,6 +132,7 @@ Todos exigem `Authorization: Bearer <token>`, exceto o login. O arquivo `src/API
 | `POST` | `/api/categories` | Admin | 201 + Location |
 | `PATCH` | `/api/categories/{id}/activate` · `/deactivate` | Admin | 204 |
 | `GET` | `/api/products` · `/api/products/{id}` | autenticado | 200 |
+| `GET` | `/api/products/low-stock` | autenticado | 200 |
 | `POST` | `/api/products` | Admin | 201 + Location |
 | `PATCH` | `/api/products/{id}/activate` · `/deactivate` | Admin | 204 |
 | `GET` | `/api/transactions` · `/api/transactions/{id}` | autenticado | 200 |
@@ -163,6 +164,5 @@ Todos exigem `Authorization: Bearer <token>`, exceto o login. O arquivo `src/API
 ## 🚧 Pendências
 
 - [ ] **Update e Delete** de categorias e produtos (R6)
-- [ ] **Relatório** de estoque (ex.: produtos abaixo do estoque mínimo)
 - [ ] **500 em entradas do usuário**: criar categoria com nome repetido, produto com código de barras repetido ou produto com `categoryId` inexistente hoje retorna 500 em vez de 400/404/409
 - [ ] Front-end Angular (R8, R9)

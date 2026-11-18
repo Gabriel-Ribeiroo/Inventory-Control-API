@@ -35,14 +35,25 @@ public sealed class FakeProductRepository : IProductRepository
         return Task.FromResult(product); 
     }
 
-    public async Task UpdateAsync(Product product, CancellationToken ct)
+    public Task<List<Product>> GetAllWithLowStockAsync(CancellationToken ct)
+    {
+        BeforeEach(ct);
+
+        var products = Items.Where(p => p.CurrentStock < p.MinimumStock).ToList();
+
+        return Task.FromResult(products); 
+    }
+
+    public Task UpdateAsync(Product product, CancellationToken ct)
     {
         BeforeEach(ct);
 
         var productIndex = Items.FindIndex(p => p.Id == product.Id);
 
         Items[productIndex] = product;
-        LastUpdated = product; 
+        LastUpdated = product;
+
+        return Task.CompletedTask; 
     }
 
     public void RegisterUpdate(Product product)
