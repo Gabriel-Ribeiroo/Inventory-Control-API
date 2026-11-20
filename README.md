@@ -111,7 +111,7 @@ O banco fica em `src/API/inventory.db` e **sobrevive a reinícios**; os seeds n�
 
 | E-mail | Senha | Perfil |
 |---|---|---|
-| `admin@inventory.com` | `Admin@123` | Admin |
+| `admin@inventory.local` | `Admin@123` | Admin |
 
 As credenciais e a chave do JWT ficam em `src/API/appsettings.Development.json`, usadas só no ambiente de desenvolvimento. No `appsettings.json` base elas estão vazias, então em produção a API não sobe sem configuração explícita.
 
