@@ -26,9 +26,14 @@ public sealed class ProductsController : ControllerBase
     }
     
     [HttpGet]
-    public async Task<IActionResult> GetAllAsync([FromServices] GetAllProductsUsecase usecase, CancellationToken ct)
+    public async Task<IActionResult> GetAllAsync(
+        [FromServices] GetAllProductsUsecase usecase, 
+        [FromQuery] bool? isActive, 
+        [FromQuery] Guid? categoryId,
+        CancellationToken ct
+    )
     {
-        var result = await usecase.ExecuteAsync(ct);
+        var result = await usecase.ExecuteAsync(new GetAllProductsQuery(isActive, categoryId), ct);
         return Ok(result);
     }
 

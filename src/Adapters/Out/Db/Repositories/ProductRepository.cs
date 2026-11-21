@@ -15,9 +15,17 @@ public class ProductRepository(AppDbContext db) : IProductRepository
         return product; 
     }
 
-    public async Task<List<Product>> GetAllAsync(CancellationToken ct)
+    public async Task<List<Product>> GetAllAsync(bool? isActive, Guid? categoryId, CancellationToken ct)
     {
-        return await db.Products.ToListAsync(ct); 
+        var query = db.Products.AsNoTracking();
+
+        if (isActive.HasValue)
+            query = query.Where(p => p.IsActive == isActive.Value);
+
+        if (categoryId.HasValue)
+            query = query.Where(p => p.CategoryId == categoryId);
+
+        return await query.ToListAsync(ct);
     }
 
     public async Task<Product?> GetOneAsync(Guid id, CancellationToken ct)

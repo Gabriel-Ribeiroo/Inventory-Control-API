@@ -5,9 +5,9 @@ namespace Core.Usecases.Products.GetAll;
 public sealed class GetAllProductsUsecase(IProductRepository repo)
 {
 
-    public async Task<GetAllProductsResponse> ExecuteAsync(CancellationToken ct)
+    public async Task<GetAllProductsResponse> ExecuteAsync(GetAllProductsQuery query, CancellationToken ct)
     {
-        var products = await repo.GetAllAsync(ct);
+        var products = await repo.GetAllAsync(query.IsActive, query.CategoryId, ct);
 
         return new GetAllProductsResponse(products); 
     }

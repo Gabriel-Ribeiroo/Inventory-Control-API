@@ -20,11 +20,19 @@ public sealed class FakeProductRepository : IProductRepository
         return Task.FromResult(product); 
     } 
 
-    public Task<List<Product>> GetAllAsync(CancellationToken ct)
+    public Task<List<Product>> GetAllAsync(bool? isActive, Guid? categoryId, CancellationToken ct)
     {
         BeforeEach(ct);
 
-        return Task.FromResult(Items.ToList()); 
+        var items = Items.ToList();
+
+        if (isActive.HasValue)
+            items = [..items.Where(p => p.IsActive == isActive)];
+
+        if (categoryId.HasValue)
+            items = [.. items.Where(p => p.CategoryId == categoryId)]; 
+
+        return Task.FromResult(items); 
     }
 
     public Task<Product?> GetOneAsync(Guid id, CancellationToken ct)
