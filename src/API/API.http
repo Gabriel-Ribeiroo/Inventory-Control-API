@@ -1,15 +1,49 @@
 @baseUrl = https://localhost:7071/api
 @emptyGuid = 00000000-0000-0000-0000-000000000000
 
-# Ordem: rode "Categories > Create" e depois "Products > Create".
-# Os demais requests reaproveitam os ids das respostas nomeadas
-# (createCategory e createProduct).
+# Credenciais do AdminSeed (appsettings.Development.json).
+@adminEmail = admin@inventory.local
+@adminPassword = Admin@123
+
+# Ordem: rode "Auth > Login (admin)" primeiro (todos os demais requests
+# usam o token dele), depois "Categories > Create", "Products > Create"
+# e "Transactions > Create". Os demais requests reaproveitam os ids das
+# respostas nomeadas (createCategory, createProduct, createTransaction
+# e registerUser).
+
+################################# AUTH #################################
+
+### Auth > Login (admin)
+# @name loginAdmin
+POST {{baseUrl}}/users/login
+Content-Type: application/json
+Accept: application/json
+
+{
+  "email": "{{adminEmail}}",
+  "password": "{{adminPassword}}"
+}
+
+### Auth > Login (erro: unauthorized)
+POST {{baseUrl}}/users/login
+Content-Type: application/json
+Accept: application/json
+
+{
+  "email": "{{adminEmail}}",
+  "password": "wrong-password"
+}
+
+### Auth > Sem token (erro: unauthorized)
+GET {{baseUrl}}/categories
+Accept: application/json
 
 ############################## CATEGORIES ##############################
 
 ### Categories > Create
 # @name createCategory
 POST {{baseUrl}}/categories
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 Accept: application/json
 
@@ -20,24 +54,30 @@ Accept: application/json
 
 ### Categories > Get all
 GET {{baseUrl}}/categories
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Accept: application/json
 
 ### Categories > Get all (filtro: somente ativas)
 GET {{baseUrl}}/categories?isActive=true
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Accept: application/json
 
 ### Categories > Get one
 GET {{baseUrl}}/categories/{{createCategory.response.body.$.category.id}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Accept: application/json
 
 ### Categories > Deactivate
 PATCH {{baseUrl}}/categories/{{createCategory.response.body.$.category.id}}/deactivate
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
 ### Categories > Activate
 PATCH {{baseUrl}}/categories/{{createCategory.response.body.$.category.id}}/activate
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
 ### Categories > Create (erro: validation)
 POST {{baseUrl}}/categories
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 Accept: application/json
 
@@ -48,19 +88,23 @@ Accept: application/json
 
 ### Categories > Get one (erro: not found)
 GET {{baseUrl}}/categories/{{emptyGuid}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Accept: application/json
 
 ### Categories > Deactivate (erro: not found)
 PATCH {{baseUrl}}/categories/{{emptyGuid}}/deactivate
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
 ### Categories > Activate (erro: not found)
 PATCH {{baseUrl}}/categories/{{emptyGuid}}/activate
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
 ############################### PRODUCTS ###############################
 
 ### Products > Create
 # @name createProduct
 POST {{baseUrl}}/products
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 Accept: application/json
 
@@ -74,24 +118,35 @@ Accept: application/json
 
 ### Products > Get all
 GET {{baseUrl}}/products
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Accept: application/json
 
-### Products > Get one
-GET {{baseUrl}}/products/{{createProduct.response.body.$.product.id}}
+### Products > Get all (filtro: ativos de uma categoria)
+GET {{baseUrl}}/products?isActive=true&categoryId={{createCategory.response.body.$.category.id}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Accept: application/json
 
 ### Products > Get all (relatório: ativos abaixo do estoque mínimo, maior déficit primeiro)
 GET {{baseUrl}}/products?isActive=true&lowStock=true
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Products > Get one
+GET {{baseUrl}}/products/{{createProduct.response.body.$.product.id}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Accept: application/json
 
 ### Products > Deactivate
 PATCH {{baseUrl}}/products/{{createProduct.response.body.$.product.id}}/deactivate
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
 ### Products > Activate
 PATCH {{baseUrl}}/products/{{createProduct.response.body.$.product.id}}/activate
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
 ### Products > Create (erro: validation)
 POST {{baseUrl}}/products
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 Accept: application/json
 
@@ -105,33 +160,115 @@ Accept: application/json
 
 ### Products > Get one (erro: not found)
 GET {{baseUrl}}/products/{{emptyGuid}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Accept: application/json
 
 ### Products > Deactivate (erro: not found)
 PATCH {{baseUrl}}/products/{{emptyGuid}}/deactivate
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
 ### Products > Activate (erro: not found)
 PATCH {{baseUrl}}/products/{{emptyGuid}}/activate
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
-################################# USERS ################################
+############################# TRANSACTIONS #############################
 
-# Preencha com as credenciais do AdminSeed (user-secrets) e rode
-# "Users > Login (admin)" antes dos requests de Register.
-@adminEmail = admin@email.com
-@adminPassword = Admin123@
+# type: 1 = Input (entrada), 2 = Output (saída)
 
-### Users > Login (admin)
-# @name loginAdmin
-POST {{baseUrl}}/users/login
+### Transactions > Create (entrada)
+# @name createTransaction
+POST {{baseUrl}}/transactions
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 Accept: application/json
 
 {
-  "email": "{{adminEmail}}",
-  "password": "{{adminPassword}}"
+  "productId": "{{createProduct.response.body.$.product.id}}",
+  "type": 1,
+  "quantity": 20,
+  "description": "Compra inicial do fornecedor."
 }
 
+### Transactions > Create (saída)
+POST {{baseUrl}}/transactions
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "productId": "{{createProduct.response.body.$.product.id}}",
+  "type": 2,
+  "quantity": 5,
+  "description": "Venda no balcão."
+}
+
+### Transactions > Get all
+GET {{baseUrl}}/transactions
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Transactions > Get one
+GET {{baseUrl}}/transactions/{{createTransaction.response.body.$.transaction.id}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Transactions > Create (erro: conflict - estoque insuficiente)
+POST {{baseUrl}}/transactions
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "productId": "{{createProduct.response.body.$.product.id}}",
+  "type": 2,
+  "quantity": 9999
+}
+
+### Transactions > Create (erro: conflict - produto inativo, rode após "Products > Deactivate")
+POST {{baseUrl}}/transactions
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "productId": "{{createProduct.response.body.$.product.id}}",
+  "type": 1,
+  "quantity": 1
+}
+
+### Transactions > Create (erro: validation)
+POST {{baseUrl}}/transactions
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "productId": "{{createProduct.response.body.$.product.id}}",
+  "type": 1,
+  "quantity": 0
+}
+
+### Transactions > Create (erro: not found - produto)
+POST {{baseUrl}}/transactions
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "productId": "{{emptyGuid}}",
+  "type": 1,
+  "quantity": 1
+}
+
+### Transactions > Get one (erro: not found)
+GET {{baseUrl}}/transactions/{{emptyGuid}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+################################# USERS ################################
+
 ### Users > Register
+# @name registerUser
 POST {{baseUrl}}/users/register
 Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
@@ -143,15 +280,13 @@ Accept: application/json
   "name": "Operator"
 }
 
-### Users > Login (erro: unauthorized)
-POST {{baseUrl}}/users/login
-Content-Type: application/json
-Accept: application/json
+### Users > Deactivate
+PATCH {{baseUrl}}/users/{{registerUser.response.body.$.user.id}}/deactivate
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
-{
-  "email": "{{adminEmail}}",
-  "password": "wrong-password"
-}
+### Users > Activate
+PATCH {{baseUrl}}/users/{{registerUser.response.body.$.user.id}}/activate
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
 ### Users > Register (erro: conflict - rode após o Register)
 POST {{baseUrl}}/users/register
@@ -187,5 +322,13 @@ Accept: application/json
   "password": "Anonymous123@",
   "name": "Anonymous"
 }
+
+### Users > Deactivate (erro: not found)
+PATCH {{baseUrl}}/users/{{emptyGuid}}/deactivate
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+### Users > Activate (erro: not found)
+PATCH {{baseUrl}}/users/{{emptyGuid}}/activate
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
 ###
