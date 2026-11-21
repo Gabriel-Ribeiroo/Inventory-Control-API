@@ -76,8 +76,8 @@ Accept: application/json
 GET {{baseUrl}}/products/{{createProduct.response.body.$.product.id}}
 Accept: application/json
 
-### Products > Low stock (relatório: abaixo do estoque mínimo)
-GET {{baseUrl}}/products/low-stock
+### Products > Get all (relatório: ativos abaixo do estoque mínimo, maior déficit primeiro)
+GET {{baseUrl}}/products?isActive=true&lowStock=true
 Accept: application/json
 
 ### Products > Deactivate

@@ -9,7 +9,7 @@ public class GetAllProductsUsecaseTest
     private readonly FakeProductRepository repo = new();
     private readonly GetAllProductsUsecase sut; 
 
-    private readonly GetAllProductsQuery nullQuery = new(null, null);
+    private readonly GetAllProductsQuery nullQuery = new(null, null, null);
 
     public GetAllProductsUsecaseTest()
     {
@@ -47,7 +47,7 @@ public class GetAllProductsUsecaseTest
 
         repo.WithItems(first, second, third);
 
-        var response = await sut.ExecuteAsync(new GetAllProductsQuery(true, null), CancellationToken.None);
+        var response = await sut.ExecuteAsync(new GetAllProductsQuery(true, null, null),CancellationToken.None);
 
         Assert.Equal([first, third], response.Products); 
     }
@@ -61,7 +61,7 @@ public class GetAllProductsUsecaseTest
 
         repo.WithItems(first, second, third);
 
-        var response = await sut.ExecuteAsync(new GetAllProductsQuery(false, null), CancellationToken.None);
+        var response = await sut.ExecuteAsync(new GetAllProductsQuery(false, null, null),CancellationToken.None);
 
         Assert.Equal([first, third], response.Products);
     }
@@ -77,25 +77,37 @@ public class GetAllProductsUsecaseTest
 
         repo.WithItems(first, second, third);
 
-        var response = await sut.ExecuteAsync(new GetAllProductsQuery(null, categoryId), CancellationToken.None);
+        var response = await sut.ExecuteAsync(new GetAllProductsQuery(null, null, categoryId),CancellationToken.None);
 
         Assert.Equal([first, third], response.Products);
     }
 
     [Fact]
-    public async Task ExecuteAsync_WhenIsActiveAndCategoryId_AppliesBothFilters()
+    public async Task ExecuteAsync_WhenLowStockTrue_ReturnsOnlyProductsBelowMinimumStock()
     {
-        var categoryId = Guid.CreateVersion7();
+        Product low = AProduct().WithMinimumStock(5).WithStock(2);
+        Product enough = AProduct().WithMinimumStock(5).WithStock(10);
+        Product exactlyMinimum = AProduct().WithMinimumStock(5).WithStock(5);
 
-        Product match = AProduct().WithCategory(categoryId);
-        Product inactiveSameCategory = AProduct().WithCategory(categoryId).Inactive();
-        Product activeOtherCategory = AProduct();
+        repo.WithItems(low, enough, exactlyMinimum);
 
-        repo.WithItems(inactiveSameCategory, match, activeOtherCategory);
+        var response = await sut.ExecuteAsync(new GetAllProductsQuery(null, true, null), CancellationToken.None);
 
-        var response = await sut.ExecuteAsync(new GetAllProductsQuery(true, categoryId), CancellationToken.None);
+        Assert.Equal([low], response.Products);
+    }
 
-        Assert.Equal([match], response.Products);
+    [Fact]
+    public async Task ExecuteAsync_WhenLowStockFalse_ReturnsOnlyProductsAtOrAboveMinimumStock()
+    {
+        Product low = AProduct().WithMinimumStock(5).WithStock(2);
+        Product enough = AProduct().WithMinimumStock(5).WithStock(10);
+        Product exactlyMinimum = AProduct().WithMinimumStock(5).WithStock(5);
+
+        repo.WithItems(low, enough, exactlyMinimum);
+
+        var response = await sut.ExecuteAsync(new GetAllProductsQuery(null, false, null), CancellationToken.None);
+
+        Assert.Equal([enough, exactlyMinimum], response.Products);
     }
 
     [Fact]

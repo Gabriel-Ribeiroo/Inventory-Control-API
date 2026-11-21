@@ -15,7 +15,7 @@ public class ProductRepository(AppDbContext db) : IProductRepository
         return product; 
     }
 
-    public async Task<List<Product>> GetAllAsync(bool? isActive, Guid? categoryId, CancellationToken ct)
+    public async Task<List<Product>> GetAllAsync(bool? isActive, bool? lowStock, Guid? categoryId, CancellationToken ct)
     {
         var query = db.Products.AsNoTracking();
 
@@ -25,21 +25,19 @@ public class ProductRepository(AppDbContext db) : IProductRepository
         if (categoryId.HasValue)
             query = query.Where(p => p.CategoryId == categoryId);
 
+        if (lowStock == true)
+            query = query
+                .Where(p => p.CurrentStock < p.MinimumStock)
+                .OrderByDescending(p => p.MinimumStock - p.CurrentStock);
+        else if (lowStock == false)
+            query = query.Where(p => p.CurrentStock >= p.MinimumStock);
+
         return await query.ToListAsync(ct);
     }
 
     public async Task<Product?> GetOneAsync(Guid id, CancellationToken ct)
     {
-        return await db.Products.FindAsync([id], ct); 
-    }
-
-    public async Task<List<Product>> GetAllWithLowStockAsync(CancellationToken ct)
-    {
-        return await db.Products
-            .AsNoTracking()
-            .Where(p => p.CurrentStock < p.MinimumStock)
-            .OrderByDescending(p => p.MinimumStock - p.CurrentStock)
-            .ToListAsync(ct);
+        return await db.Products.FindAsync([id], ct);
     }
 
     public async Task UpdateAsync(Product product, CancellationToken ct)

@@ -9,7 +9,6 @@ using Core.Usecases.Products.Activate;
 using Core.Usecases.Products.Create;
 using Core.Usecases.Products.Deactivate;
 using Core.Usecases.Products.GetAll;
-using Core.Usecases.Products.GetAllWithLowStock;
 using Core.Usecases.Products.GetOne;
 using Core.Usecases.SampleData;
 using Core.Usecases.Transactions.Create;
@@ -36,7 +35,6 @@ public static class Usecases
         services.AddScoped <GetOneProductUsecase>();
         services.AddScoped<ActivateProductUsecase>();
         services.AddScoped<DeactivateProductUsecase>();
-        services.AddScoped<GetAllProductsWithLowStockUsecase>();
 
         services.AddScoped<CreateTransactionUsecase>();
         services.AddScoped<GetAllTransactionsUsecase>();

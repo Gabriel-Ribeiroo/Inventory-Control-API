@@ -5,7 +5,6 @@ using Core.Usecases.Products.Activate;
 using Core.Usecases.Products.Create;
 using Core.Usecases.Products.Deactivate;
 using Core.Usecases.Products.GetAll;
-using Core.Usecases.Products.GetAllWithLowStock;
 using Core.Usecases.Products.GetOne;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -29,11 +28,12 @@ public sealed class ProductsController : ControllerBase
     public async Task<IActionResult> GetAllAsync(
         [FromServices] GetAllProductsUsecase usecase, 
         [FromQuery] bool? isActive, 
+        [FromQuery] bool? lowStock,
         [FromQuery] Guid? categoryId,
         CancellationToken ct
     )
     {
-        var result = await usecase.ExecuteAsync(new GetAllProductsQuery(isActive, categoryId), ct);
+        var result = await usecase.ExecuteAsync(new GetAllProductsQuery(isActive, lowStock, categoryId), ct);
         return Ok(result);
     }
 
@@ -42,14 +42,6 @@ public sealed class ProductsController : ControllerBase
     {
         var result = await usecase.ExecuteAsync(id, ct);
         return Ok(result);
-    }
-
-    [HttpGet("low-stock")]
-    public async Task<IActionResult> GetAllWithLowStock([FromServices] GetAllProductsWithLowStockUsecase usecase, CancellationToken ct)
-    {
-        var result = await usecase.ExecuteAsync(ct);
-
-        return Ok(result); 
     }
 
     [HttpPatch("{id:guid}/deactivate")]

@@ -20,7 +20,7 @@ public sealed class FakeProductRepository : IProductRepository
         return Task.FromResult(product); 
     } 
 
-    public Task<List<Product>> GetAllAsync(bool? isActive, Guid? categoryId, CancellationToken ct)
+    public Task<List<Product>> GetAllAsync(bool? isActive, bool? lowStock, Guid? categoryId, CancellationToken ct)
     {
         BeforeEach(ct);
 
@@ -30,9 +30,16 @@ public sealed class FakeProductRepository : IProductRepository
             items = [..items.Where(p => p.IsActive == isActive)];
 
         if (categoryId.HasValue)
-            items = [.. items.Where(p => p.CategoryId == categoryId)]; 
+            items = [.. items.Where(p => p.CategoryId == categoryId)];
 
-        return Task.FromResult(items); 
+        if (lowStock == true)
+            items = [.. items
+                .Where(p => p.CurrentStock < p.MinimumStock)
+                .OrderByDescending(p => p.MinimumStock - p.CurrentStock)];
+        else if (lowStock == false)
+            items = [.. items.Where(p => p.CurrentStock >= p.MinimumStock)];
+
+        return Task.FromResult(items);
     }
 
     public Task<Product?> GetOneAsync(Guid id, CancellationToken ct)
@@ -41,15 +48,6 @@ public sealed class FakeProductRepository : IProductRepository
         var product = Items.FirstOrDefault(i => i.Id == id);
 
         return Task.FromResult(product); 
-    }
-
-    public Task<List<Product>> GetAllWithLowStockAsync(CancellationToken ct)
-    {
-        BeforeEach(ct);
-
-        var products = Items.Where(p => p.CurrentStock < p.MinimumStock).ToList();
-
-        return Task.FromResult(products); 
     }
 
     public Task UpdateAsync(Product product, CancellationToken ct)
