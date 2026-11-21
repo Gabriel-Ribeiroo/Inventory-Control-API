@@ -55,7 +55,7 @@ public sealed class SeedSampleDataUsecase(
 
     public async Task ExecuteAsync(SeedSampleDataCommand command, CancellationToken ct)
     {
-        var existingCategories = await categoriesRepo.GetAllAsync(ct);
+        var existingCategories = await categoriesRepo.GetAllAsync(null, ct);
         if (existingCategories.Count > 0) return;
 
         if (string.IsNullOrWhiteSpace(command.AdminEmail))

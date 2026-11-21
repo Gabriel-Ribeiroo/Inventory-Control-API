@@ -25,9 +25,9 @@ public sealed class CategoryController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetAllAsync([FromServices] GetAllCategoriesUsecase usecase, CancellationToken ct) 
+    public async Task<IActionResult> GetAllAsync([FromServices] GetAllCategoriesUsecase usecase, [FromQuery] bool? isActive, CancellationToken ct) 
     {
-        var result = await usecase.ExecuteAsync(ct);
+        var result = await usecase.ExecuteAsync(new GetAllCategoriesQuery(isActive), ct);
 
         return Ok(result); 
     }

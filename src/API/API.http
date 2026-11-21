@@ -22,6 +22,10 @@ Accept: application/json
 GET {{baseUrl}}/categories
 Accept: application/json
 
+### Categories > Get all (filtro: somente ativas)
+GET {{baseUrl}}/categories?isActive=true
+Accept: application/json
+
 ### Categories > Get one
 GET {{baseUrl}}/categories/{{createCategory.response.body.$.category.id}}
 Accept: application/json

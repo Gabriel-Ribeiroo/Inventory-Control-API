@@ -17,12 +17,17 @@ public class FakeCategoryRepository : ICategoryRepository
         return this;
     }
 
-    public Task<List<Category>> GetAllAsync(CancellationToken ct)
+    public Task<List<Category>> GetAllAsync(bool? isActive, CancellationToken ct)
     {
         BeforeEach(ct);
 
-        // Returns a copy, to avoid external modifications to the internal list. 
-        return Task.FromResult(Items.ToList());
+        // Returns a copy, to avoid external modifications to the internal list.
+        var items = Items.ToList();
+
+        if (isActive.HasValue)
+            items = [.. items.Where(c => c.IsActive == isActive)];
+
+        return Task.FromResult(items);
     }
 
     public Task<Category?> GetOneAsync(Guid id, CancellationToken ct)
