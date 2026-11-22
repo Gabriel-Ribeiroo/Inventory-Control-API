@@ -173,7 +173,8 @@ Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
 ############################# TRANSACTIONS #############################
 
-# type: 1 = Input (entrada), 2 = Output (saída)
+# type: "Input" (entrada) ou "Output" (saída) — os valores numéricos 1 e 2
+# também são aceitos, mas as respostas sempre retornam o nome.
 
 ### Transactions > Create (entrada)
 # @name createTransaction
@@ -184,7 +185,7 @@ Accept: application/json
 
 {
   "productId": "{{createProduct.response.body.$.product.id}}",
-  "type": 1,
+  "type": "Input",
   "quantity": 20,
   "description": "Compra inicial do fornecedor."
 }
@@ -197,13 +198,23 @@ Accept: application/json
 
 {
   "productId": "{{createProduct.response.body.$.product.id}}",
-  "type": 2,
+  "type": "Output",
   "quantity": 5,
   "description": "Venda no balcão."
 }
 
 ### Transactions > Get all
 GET {{baseUrl}}/transactions
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Transactions > Get all (filtro: somente entradas)
+GET {{baseUrl}}/transactions?type=Input
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Accept: application/json
+
+### Transactions > Get all (filtro: somente saídas)
+GET {{baseUrl}}/transactions?type=Output
 Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Accept: application/json
 
@@ -220,7 +231,7 @@ Accept: application/json
 
 {
   "productId": "{{createProduct.response.body.$.product.id}}",
-  "type": 2,
+  "type": "Output",
   "quantity": 9999
 }
 
@@ -232,7 +243,7 @@ Accept: application/json
 
 {
   "productId": "{{createProduct.response.body.$.product.id}}",
-  "type": 1,
+  "type": "Input",
   "quantity": 1
 }
 
@@ -244,7 +255,7 @@ Accept: application/json
 
 {
   "productId": "{{createProduct.response.body.$.product.id}}",
-  "type": 1,
+  "type": "Input",
   "quantity": 0
 }
 
@@ -256,7 +267,7 @@ Accept: application/json
 
 {
   "productId": "{{emptyGuid}}",
-  "type": 1,
+  "type": "Input",
   "quantity": 1
 }
 
