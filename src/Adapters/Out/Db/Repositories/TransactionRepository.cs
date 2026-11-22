@@ -8,10 +8,15 @@ namespace Adapters.Out.Db.Repositories;
 public sealed class TransactionRepository(AppDbContext db) : ITransactionRepository
 {
 
-    public async Task<List<TransactionDetails>> GetAllAsync(CancellationToken ct)
+    public async Task<List<TransactionDetails>> GetAllAsync(TransactionType? type, CancellationToken ct)
     {
+        var transactions = db.Transactions.AsNoTracking();
+
+        if (type.HasValue)
+            transactions = transactions.Where(t => t.Type == type.Value);
+
         return await (
-            from t in db.Transactions.AsNoTracking()
+            from t in transactions
             join p in db.Products on t.ProductId equals p.Id
             join u in db.Users on t.UserId equals u.Id
             orderby t.CreatedAt descending

@@ -1,6 +1,7 @@
 namespace Adapters.In.Controllers.Transactions;
 
 using Adapters.In.Controllers.Transactions.Dtos;
+using Core.Domain.Transaction;
 using Core.Usecases.Transactions.Create;
 using Core.Usecases.Transactions.GetAll;
 using Core.Usecases.Transactions.GetOne;
@@ -24,9 +25,9 @@ public sealed class TransactionsController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetAllAsync([FromServices] GetAllTransactionsUsecase usecase, CancellationToken ct)
+    public async Task<IActionResult> GetAllAsync([FromServices] GetAllTransactionsUsecase usecase, [FromQuery] TransactionType? type, CancellationToken ct)
     {
-        var result = await usecase.ExecuteAsync(ct);
+        var result = await usecase.ExecuteAsync(new GetAllTransactionsQuery(type), ct);
         return Ok(result);
     }
 

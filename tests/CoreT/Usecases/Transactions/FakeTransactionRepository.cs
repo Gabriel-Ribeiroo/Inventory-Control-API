@@ -11,11 +11,16 @@ public sealed class FakeTransactionRepository : ITransactionRepository
     public List<Transaction> RegisteredCreates { get; } = [];
     public List<CancellationToken> ReceivedTokens { get; private set; } = [];
 
-    public Task<List<TransactionDetails>> GetAllAsync(CancellationToken ct)
+    public Task<List<TransactionDetails>> GetAllAsync(TransactionType? type, CancellationToken ct)
     {
         BeforeEach(ct);
 
-        return Task.FromResult(Items.ToList());
+        var items = Items.ToList();
+
+        if (type.HasValue)
+            items = [..items.Where(t => t.Transaction.Type == type)]; 
+
+        return Task.FromResult(items);
     }
 
     public Task<TransactionDetails?> GetOneAsync(Guid id, CancellationToken ct)
