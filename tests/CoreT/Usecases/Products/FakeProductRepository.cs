@@ -50,6 +50,14 @@ public sealed class FakeProductRepository : IProductRepository
         return Task.FromResult(product); 
     }
 
+    public Task<bool> ExistsByBarcodeAsync(string barcode, CancellationToken ct)
+    {
+        BeforeEach(ct);
+
+        var exists = Items.Any(p => p.Barcode == barcode);
+        return Task.FromResult(exists);
+    }
+
     public Task UpdateAsync(Product product, CancellationToken ct)
     {
         BeforeEach(ct);

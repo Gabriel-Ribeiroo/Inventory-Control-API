@@ -30,6 +30,11 @@ public sealed class CategoryRepository(AppDbContext db) : ICategoryRepository
         return await db.Categories.FindAsync([id], ct);
     }
 
+    public async Task<bool> ExistsByNameAsync(string name, CancellationToken ct)
+    {
+        return await db.Categories.AnyAsync(c => c.Name == name, ct);
+    }
+
     public async Task UpdateAsync(Category category, CancellationToken ct)
     {
         await db.SaveChangesAsync(ct);

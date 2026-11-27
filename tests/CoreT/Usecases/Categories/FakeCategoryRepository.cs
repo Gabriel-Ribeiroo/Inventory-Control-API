@@ -38,6 +38,14 @@ public class FakeCategoryRepository : ICategoryRepository
         return Task.FromResult(category);
     }
 
+    public Task<bool> ExistsByNameAsync(string name, CancellationToken ct)
+    {
+        BeforeEach(ct);
+
+        var exists = Items.Any(c => c.Name == name);
+        return Task.FromResult(exists);
+    }
+
     public Task<Category> CreateAsync(Category category, CancellationToken ct)
     {
         CreateCallCount++;

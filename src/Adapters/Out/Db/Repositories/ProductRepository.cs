@@ -40,6 +40,11 @@ public class ProductRepository(AppDbContext db) : IProductRepository
         return await db.Products.FindAsync([id], ct);
     }
 
+    public async Task<bool> ExistsByBarcodeAsync(string barcode, CancellationToken ct)
+    {
+        return await db.Products.AnyAsync(p => p.Barcode == barcode, ct);
+    }
+
     public async Task UpdateAsync(Product product, CancellationToken ct)
     {
         await db.SaveChangesAsync(ct); 
